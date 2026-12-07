@@ -28,13 +28,16 @@
     "@vitejs/devtools-rolldown": "^0.8.3",
     "@vitejs/devtools-vite": "^0.8.3",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/browser-playwright": "^5.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "happy-dom": "^21.0.4",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.94.0",
+    "playwright": "^1.65.2",
     "tsrs": "^7.1.0-rc.1",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vitest-browser-react": "^2.3.0"
   }
 }
