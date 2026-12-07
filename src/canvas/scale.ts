@@ -1,0 +1,20 @@
+type TDprScale = (context: CanvasRenderingContext2D, scale?: ISize) => void;
+
+export const SCALE_SIZE_DEFAULT: ISize = { h: 300, w: 300 };
+/**
+ * https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas#scaling_for_high_resolution_displays
+ */
+export const dprScale: TDprScale = (context, size = SCALE_SIZE_DEFAULT) => {
+  const dpr = window.devicePixelRatio || 1;
+
+  // устанавливаем "фактический" размер канваса в соответствии с нашим DPR
+  context.canvas.width = size.w * dpr;
+  context.canvas.height = size.h * dpr;
+
+  // масштабируем контекст для правильного рендера элементов
+  context.scale(dpr, dpr);
+
+  // устанавливаем "видимый" размер канваса с помощью CSS
+  context.canvas.style.width = `${size.w}px`;
+  context.canvas.style.height = `${size.h}px`;
+};
