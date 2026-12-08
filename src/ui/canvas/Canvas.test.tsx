@@ -1,6 +1,6 @@
 import { render } from "vitest-browser-react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import Canvas from "./Canvas";
+import Canvas from ".";
 import { get2dCtx } from "@/canvas/ctx";
 import { dprScale } from "@/canvas/scale";
 import { CANVAS_SIZE } from "./canvas-contants";
