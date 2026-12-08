@@ -1,5 +1,6 @@
 type TDrawRect = (context: CanvasRenderingContext2D, rect: I2dRect) => void;
 
+/** метод для рисование прямоугольников с разными стилями (заливка, обводка, заливка и обводка) */
 export const drawRect: TDrawRect = (context, rect) => {
   const {
     size,

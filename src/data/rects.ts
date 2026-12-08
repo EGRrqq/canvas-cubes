@@ -1,3 +1,4 @@
+/** данные отрисованных прямоугольников на канвасе*/
 export const rectsData: I2dRect[] = [
   { point: { x: 150, y: 150 }, size: { w: 200, h: 200 }, style: "fill" },
   {
