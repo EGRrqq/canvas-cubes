@@ -9,7 +9,7 @@ import { CANVAS_SIZE } from "./canvas-contants";
 vi.mock("@/canvas/ctx", () => ({ get2dCtx: vi.fn() }));
 vi.mock("@/canvas/scale", () => ({ dprScale: vi.fn() }));
 
-describe("CanvasArea", () => {
+describe("Canvas", () => {
   let mockCtx: { fillRect: ReturnType<typeof vi.fn>; fillStyle: string };
 
   beforeEach(() => {
