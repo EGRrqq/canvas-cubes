@@ -1,5 +1,7 @@
+import Canvas from "@/ui/canvas";
+
 function App() {
-  return <></>;
+  return <Canvas />;
 }
 
 export default App;
