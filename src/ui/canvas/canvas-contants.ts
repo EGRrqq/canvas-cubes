@@ -1,1 +1,1 @@
-export const CANVAS_SIZE: ISize = { w: 800, h: 800 };
+export const CANVAS_SIZE: I2dSize = { w: 800, h: 800 };

@@ -1,5 +1,5 @@
 declare global {
-  interface ISize {
+  interface I2dSize {
     h: number;
     w: number;
   }

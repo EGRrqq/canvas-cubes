@@ -1,6 +1,6 @@
-type TDprScale = (context: CanvasRenderingContext2D, scale?: ISize) => void;
+type TDprScale = (context: CanvasRenderingContext2D, scale?: I2dSize) => void;
 
-export const SCALE_SIZE_DEFAULT: ISize = { h: 300, w: 300 };
+export const SCALE_SIZE_DEFAULT: I2dSize = { h: 300, w: 300 };
 /**
  * https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas#scaling_for_high_resolution_displays
  */
