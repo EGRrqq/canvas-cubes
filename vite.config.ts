@@ -7,6 +7,7 @@ import path from "node:path";
 // https://vite.dev/config/
 export default defineConfig({
   root: path.resolve(__dirname, "src"),
+  base: "/canvas-cubes/",
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: "serve",
