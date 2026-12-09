@@ -1,14 +1,14 @@
 import { render } from "vitest-browser-react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Canvas from ".";
-import { get2dCtx } from "@/canvas/ctx";
-import { dprScale } from "@/canvas/scale";
+import { get2dCtx } from "@/engine/ctx";
+import { dprScale } from "@/engine/scale";
 import { CANVAS_SIZE } from "./canvas-contants";
 
 // мокаем наши модули, чтобы изолировать компонент
-vi.mock("@/canvas/ctx", () => ({ get2dCtx: vi.fn() }));
-vi.mock("@/canvas/scale", () => ({ dprScale: vi.fn() }));
-vi.mock("@/canvas/rect", () => ({ drawRect: vi.fn() }));
+vi.mock("@/engine/ctx", () => ({ get2dCtx: vi.fn() }));
+vi.mock("@/engine/scale", () => ({ dprScale: vi.fn() }));
+vi.mock("@/engine/rect", () => ({ drawRect: vi.fn() }));
 
 describe("Canvas", () => {
   let mockCtx: { fillRect: ReturnType<typeof vi.fn>; fillStyle: string };
