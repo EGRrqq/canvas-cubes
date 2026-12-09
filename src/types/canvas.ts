@@ -1,9 +1,7 @@
 type TRectStyle = "fill" | "stroke" | "fillAndStroke";
 
 declare global {
-  interface I2dRect {
-    size: I2dSize;
-    point: I2dPoint;
+  interface I2dCanvasRect extends I2dRect {
     fillColor?: CanvasFillStrokeStyles["fillStyle"];
     strokeColor?: CanvasFillStrokeStyles["strokeStyle"];
     style?: TRectStyle;
