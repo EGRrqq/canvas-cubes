@@ -1,4 +1,4 @@
-import Canvas from "@/ui/canvas";
+import Canvas from "@/ui/Canvas";
 
 function App() {
   return <Canvas />;
