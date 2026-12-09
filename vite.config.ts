@@ -17,9 +17,7 @@ export default defineConfig({
     apply: "serve",
   },
   resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
+    tsconfigPaths: true,
   },
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
 });
