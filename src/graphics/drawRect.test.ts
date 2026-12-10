@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { drawRect } from "./rect";
+import { drawRect } from "./drawRect";
 
 describe("drawRect", () => {
   let ctx: CanvasRenderingContext2D;

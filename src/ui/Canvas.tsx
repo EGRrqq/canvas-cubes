@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import styles from "./canvas.module.css";
-import { dprScale } from "@/engine/scale";
-import { get2dCtx } from "@/engine/ctx";
+import { dprScale } from "@/graphics/dprScale";
+import { get2dCtx } from "@/graphics/get2dCtx";
 import { CANVAS_SIZE } from "./canvas-contants";
-import { drawRect } from "@/engine/rect";
+import { drawRect } from "@/graphics/drawRect";
 import { shapesData } from "@/data/shapes";
 
 export default function Canvas() {

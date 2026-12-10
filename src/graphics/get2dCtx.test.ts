@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { get2dCtx } from "./ctx";
+import { get2dCtx } from "./get2dCtx";
 
 describe("get2dCtx", () => {
   let canvas: HTMLCanvasElement;
