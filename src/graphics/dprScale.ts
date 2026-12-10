@@ -1,3 +1,5 @@
+import type { I2dSize } from "./geometry.types";
+
 type TDprScale = (context: CanvasRenderingContext2D, scale?: I2dSize) => void;
 
 export const SCALE_SIZE_DEFAULT: I2dSize = { h: 300, w: 300 };

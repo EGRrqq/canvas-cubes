@@ -3,7 +3,7 @@ type TGet2dCtx = (
   ctxSettings?: CanvasRenderingContext2DSettings,
 ) => CanvasRenderingContext2D;
 
-const NON_2D_PROBE = Object.freeze(["bitmaprenderer", "webgl", "webgl2", "webgpu"] as const);
+export const NON_2D_PROBE = Object.freeze(["bitmaprenderer", "webgl", "webgl2", "webgpu"] as const);
 
 /** получить/сетнуть 2d контекст для канваса */
 export const get2dCtx: TGet2dCtx = (canvas, ctxSettings = {}) => {

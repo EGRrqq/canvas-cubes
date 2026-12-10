@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { get2dCtx } from "./get2dCtx";
+import { get2dCtx, NON_2D_PROBE } from "./get2dCtx";
 
 describe("get2dCtx", () => {
   let canvas: HTMLCanvasElement;
@@ -49,7 +49,7 @@ describe("get2dCtx", () => {
     expect(getContext).toHaveBeenCalledWith("2d", expect.anything());
   });
 
-  it.each(["bitmaprenderer", "webgl", "webgl2", "webgpu"] as const)(
+  it.each(NON_2D_PROBE)(
     "выбрасывает ошибку с именем существующего контекста '%s', если 2d недоступен",
     (existing) => {
       getContext.mockImplementation(((type: string) =>

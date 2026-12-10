@@ -2,6 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { drawRect } from "./drawRect";
+import type { IBoundingRect } from "../geometry.types";
 
 describe("drawRect", () => {
   let ctx: CanvasRenderingContext2D;
@@ -34,13 +35,13 @@ describe("drawRect", () => {
     } as unknown as CanvasRenderingContext2D;
   });
 
-  const baseRect: I2dRect = {
+  const boundingRect: IBoundingRect = {
     point: { x: 10, y: 20 },
     size: { w: 100, h: 50 },
   };
 
   it("рисует дефолтную заливку (fill), если style не передан", () => {
-    drawRect(ctx, baseRect);
+    drawRect(ctx, boundingRect);
 
     expect(ctx.fillStyle).toBe("black");
     expect(fillMock).toHaveBeenCalledTimes(1);
@@ -49,8 +50,8 @@ describe("drawRect", () => {
 
   it("рисует только обводку (stroke) с кастомной толщиной", () => {
     drawRect(ctx, {
-      ...baseRect,
-      style: "stroke",
+      ...boundingRect,
+      drawMode: "stroke",
       strokeColor: "red",
       strokeWidth: 3,
     });
@@ -63,8 +64,8 @@ describe("drawRect", () => {
 
   it("рисует и заливку, и обводку (fillAndStroke)", () => {
     drawRect(ctx, {
-      ...baseRect,
-      style: "fillAndStroke",
+      ...boundingRect,
+      drawMode: "fillAndStroke",
       fillColor: "blue",
       strokeColor: "yellow",
     });
@@ -76,13 +77,13 @@ describe("drawRect", () => {
   });
 
   it("передает правильные координаты в rect()", () => {
-    drawRect(ctx, baseRect);
+    drawRect(ctx, boundingRect);
 
     expect(rectMock).toHaveBeenCalledWith(10, 20, 100, 50);
   });
 
   it("изолирует контекст через save() и restore()", () => {
-    drawRect(ctx, baseRect);
+    drawRect(ctx, boundingRect);
 
     expect(saveMock).toHaveBeenCalledTimes(1);
     expect(restoreMock).toHaveBeenCalledTimes(1);

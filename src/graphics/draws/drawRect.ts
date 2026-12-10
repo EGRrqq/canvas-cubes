@@ -1,4 +1,6 @@
-type TDrawRect = (context: CanvasRenderingContext2D, rect: I2dCanvasRect) => void;
+import type { IDrawRectangle } from "../shapes.types";
+
+type TDrawRect = (context: CanvasRenderingContext2D, rect: IDrawRectangle) => void;
 
 /** метод для рисование прямоугольников с разными стилями (заливка, обводка, заливка и обводка) */
 export const drawRect: TDrawRect = (context, rect) => {
@@ -7,7 +9,7 @@ export const drawRect: TDrawRect = (context, rect) => {
     point,
     fillColor = "black",
     strokeColor = "black",
-    style = "fill",
+    drawMode = "fill",
     strokeWidth = 1,
   } = rect;
   context.save();
@@ -15,11 +17,11 @@ export const drawRect: TDrawRect = (context, rect) => {
 
   context.rect(point.x, point.y, size.w, size.h);
 
-  if (style === "fill" || style === "fillAndStroke") {
+  if (drawMode === "fill" || drawMode === "fillAndStroke") {
     context.fillStyle = fillColor;
     context.fill();
   }
-  if (style === "stroke" || style === "fillAndStroke") {
+  if (drawMode === "stroke" || drawMode === "fillAndStroke") {
     context.strokeStyle = strokeColor;
     context.lineWidth = strokeWidth;
     context.stroke();

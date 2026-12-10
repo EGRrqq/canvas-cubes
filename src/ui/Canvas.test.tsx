@@ -8,7 +8,7 @@ import { CANVAS_SIZE } from "./canvas-contants";
 // мокаем наши модули, чтобы изолировать компонент
 vi.mock("@/graphics/get2dCtx", () => ({ get2dCtx: vi.fn() }));
 vi.mock("@/graphics/dprScale", () => ({ dprScale: vi.fn() }));
-vi.mock("@/graphics/drawRect", () => ({ drawRect: vi.fn() }));
+vi.mock("@/graphics/draws/drawRect", () => ({ drawRect: vi.fn() }));
 
 describe("Canvas", () => {
   let mockCtx: { fillRect: ReturnType<typeof vi.fn>; fillStyle: string };
