@@ -13,6 +13,12 @@
   border: 0;
 }
 
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   background-color: cornsilk;
   display: flex;

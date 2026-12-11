@@ -6,4 +6,5 @@
 
 .canvas-wrapper canvas {
   display: block;
+  touch-action: none;
 }
