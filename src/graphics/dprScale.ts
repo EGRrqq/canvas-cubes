@@ -1,4 +1,4 @@
-import type { I2dSize } from "./geometry.types";
+import type { I2dSize } from "./types/geometry.types";
 
 type TDprScale = (context: CanvasRenderingContext2D, scale?: I2dSize) => void;
 

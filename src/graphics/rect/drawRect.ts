@@ -1,4 +1,4 @@
-import type { IDrawRectangle } from "../shapes.types";
+import type { IDrawRectangle } from "./rect.types";
 
 type TDrawRect = (context: CanvasRenderingContext2D, rect: IDrawRectangle) => void;
 

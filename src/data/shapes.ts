@@ -1,4 +1,4 @@
-import type { IRectangle, IShapes } from "@/graphics/shapes.types";
+import type { IRectangle } from "@/graphics/rect/rect.types";
 
 const rect1: IRectangle = {
   id: crypto.randomUUID(),
@@ -19,4 +19,4 @@ const rect2: IRectangle = {
 };
 
 /** данные отрисованных прямоугольников на канвасе*/
-export const shapesData: IShapes[] = [rect1, rect2];
+export const rectsData: IRectangle[] = [rect1, rect2];

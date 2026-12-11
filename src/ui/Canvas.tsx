@@ -1,27 +1,30 @@
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import styles from "./canvas.module.css";
-import { dprScale } from "@/graphics/dprScale";
-import { get2dCtx } from "@/graphics/get2dCtx";
 import { CANVAS_SIZE } from "./canvas-contants";
-import { drawRect } from "@/graphics/draws/drawRect";
-import { shapesData } from "@/data/shapes";
+import { useCanvasRenderer } from "./useCanvasRenderer";
+import { rectsData } from "@/data/shapes";
+import { useMoveRect } from "./useMoveRect";
 
 export default function Canvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { requestRender } = useCanvasRenderer(canvasRef, rectsData, CANVAS_SIZE);
+  const { onPointerDown, onPointerMove, onPointerUp } = useMoveRect(rectsData);
 
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = get2dCtx(canvas);
-    dprScale(ctx, CANVAS_SIZE);
-
-    for (const rect of shapesData) drawRect(ctx, rect);
-  }, []);
+  const handleOnPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (onPointerMove(e)) requestRender();
+  };
 
   return (
     <div className={styles["canvas-wrapper"]}>
-      <canvas ref={canvasRef}></canvas>
+      <canvas
+        ref={canvasRef}
+        height={CANVAS_SIZE.h}
+        width={CANVAS_SIZE.w}
+        onPointerDown={onPointerDown}
+        onPointerMove={handleOnPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      ></canvas>
     </div>
   );
 }

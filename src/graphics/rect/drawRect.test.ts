@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { drawRect } from "./drawRect";
-import type { IBoundingRect } from "../geometry.types";
+import type { IBoundingRect } from "../types/geometry.types";
 
 describe("drawRect", () => {
   let ctx: CanvasRenderingContext2D;

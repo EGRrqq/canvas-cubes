@@ -1,36 +1,96 @@
 import { render } from "vitest-browser-react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Canvas from "./Canvas";
-import { get2dCtx } from "@/graphics/get2dCtx";
-import { dprScale } from "@/graphics/dprScale";
-import { CANVAS_SIZE } from "./canvas-contants";
 
-// мокаем наши модули, чтобы изолировать компонент
 vi.mock("@/graphics/get2dCtx", () => ({ get2dCtx: vi.fn() }));
 vi.mock("@/graphics/dprScale", () => ({ dprScale: vi.fn() }));
-vi.mock("@/graphics/draws/drawRect", () => ({ drawRect: vi.fn() }));
 
-describe("Canvas", () => {
-  let mockCtx: { fillRect: ReturnType<typeof vi.fn>; fillStyle: string };
+import { get2dCtx } from "@/graphics/get2dCtx";
 
-  beforeEach(() => {
+describe("Canvas Component", () => {
+  let mockCtx: CanvasRenderingContext2D;
+  let canvas: HTMLCanvasElement;
+
+  beforeEach(async () => {
     vi.clearAllMocks();
-    mockCtx = { fillRect: vi.fn(), fillStyle: "" };
-    vi.mocked(get2dCtx).mockReturnValue(mockCtx as never);
+    mockCtx = {
+      clearRect: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      beginPath: vi.fn(),
+      rect: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 0,
+    } as unknown as CanvasRenderingContext2D;
+    vi.mocked(get2dCtx).mockReturnValue(mockCtx);
+
+    const screen = await render(<Canvas />);
+    canvas = screen.container.querySelector("canvas")!;
   });
 
-  it("рендерит canvas", async () => {
-    const screen = await render(<Canvas />);
-
-    const canvas = screen.container.querySelector("canvas");
-    expect(canvas).not.toBeNull();
-  });
-
-  it("инициализирует контекст и DPR при монтировании", async () => {
-    const screen = await render(<Canvas />);
-    const canvas = screen.container.querySelector("canvas");
-
+  it("инициализирует контекст при монтировании", () => {
     expect(get2dCtx).toHaveBeenCalledWith(canvas);
-    expect(dprScale).toHaveBeenCalledWith(mockCtx, CANVAS_SIZE);
+    expect(mockCtx.clearRect).toHaveBeenCalled();
+  });
+
+  it("меняет курсор на pointer при наведении на фигуру", () => {
+    // координаты первого куба (200, 200) + 10px чтобы точно попасть внутрь
+    canvas.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        clientX: 210,
+        clientY: 210,
+      }),
+    );
+
+    expect(canvas.style.cursor).toBe("pointer");
+  });
+
+  it("сбрасывает курсор, если мышь ушла с фигуры", () => {
+    canvas.dispatchEvent(
+      new PointerEvent("pointermove", { bubbles: true, clientX: 210, clientY: 210 }),
+    );
+    expect(canvas.style.cursor).toBe("pointer");
+
+    // уводим в пустоту (10, 10)
+    canvas.dispatchEvent(
+      new PointerEvent("pointermove", { bubbles: true, clientX: 10, clientY: 10 }),
+    );
+    expect(canvas.style.cursor).toBe("default");
+  });
+
+  it("начинает перетаскивание и перерисовывает при pointerDown + pointerMove", async () => {
+    // 1. кликаем по кубу (200, 200)
+    canvas.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        button: 0,
+        clientX: 210,
+        clientY: 210,
+        pointerId: 1,
+      }),
+    );
+    expect(canvas.style.cursor).toBe("move");
+
+    // сбрасываем счетчик после инициализации
+    vi.mocked(mockCtx.clearRect).mockClear();
+
+    // 2. двигаем мышь (перетаскиваем)
+    canvas.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        clientX: 250,
+        clientY: 250,
+        pointerId: 1,
+      }),
+    );
+
+    // 3. ЖДЕМ завершения requestAnimationFrame
+    await vi.waitFor(() => {
+      expect(mockCtx.clearRect).toHaveBeenCalled();
+    });
   });
 });
