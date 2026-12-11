@@ -14,10 +14,14 @@ export const get2dCtx: TGet2dCtx = (canvas, ctxSettings = {}) => {
   const existCtx = getExistingCanvasType(canvas);
   if (existCtx)
     throw new TypeError(
-      `У canvas уже есть контекст '${existCtx}'; невозможно получить контекст '2d'`,
+      `Canvas уже использует контекст '${existCtx}'; невозможно получить контекст '2d'`,
     );
 
-  throw new TypeError(`У canvas нераспознанный режим контекста`);
+  throw new TypeError(
+    `Canvas уже использует неизвестный или кастомный режим контекста. 
+    Невозможно получить контекст '2d' для Canvas. 
+    Проверка альтернативных типов (${NON_2D_PROBE.join(", ")}) не дала результата.`,
+  );
 };
 
 /**

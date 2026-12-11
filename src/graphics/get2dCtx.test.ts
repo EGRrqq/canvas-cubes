@@ -49,20 +49,22 @@ describe("get2dCtx", () => {
     expect(getContext).toHaveBeenCalledWith("2d", expect.anything());
   });
 
+  const diffContextErrMsg = "использует контекст";
   it.each(NON_2D_PROBE)(
     "выбрасывает ошибку с именем существующего контекста '%s', если 2d недоступен",
     (existing) => {
       getContext.mockImplementation(((type: string) =>
         type === existing ? ({} as CanvasRenderingContext2D) : null) as never);
 
-      expect(() => get2dCtx(canvas)).toThrow(new RegExp(`уже есть контекст '${existing}'`));
+      expect(() => get2dCtx(canvas)).toThrow(new RegExp(`${diffContextErrMsg} '${existing}'`));
     },
   );
 
-  it("выбрасывает ошибку 'нераспознанный режим контекста', если ни один известный контекст не найден", () => {
+  const unknownContextErrMsg = "неизвестный или кастомный режим контекста";
+  it(`выбрасывает ошибку ${unknownContextErrMsg}, если ни один известный контекст не найден`, () => {
     // getContext возвращает null для всех типов - getExistingCanvasType ничего не находит
     getContext.mockReturnValue(null);
 
-    expect(() => get2dCtx(canvas)).toThrow(/нераспознанный режим контекста/);
+    expect(() => get2dCtx(canvas)).toThrow(unknownContextErrMsg);
   });
 });
