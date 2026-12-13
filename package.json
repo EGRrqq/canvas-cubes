@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "test": "vitest",
+    "bench": "vitest bench",
     "lint": "oxlint --type-aware --type-check",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
