@@ -11,8 +11,10 @@ test("drawRect performance", async ({ bench }) => {
   const rects: IRectangle[] = Array.from({ length: 2000 }).map((_, i) => ({
     id: String(i),
     type: "rectangle",
-    point: { x: Math.random() * 800, y: Math.random() * 800 },
-    size: { w: Math.random() * 100, h: Math.random() * 100 },
+    x: Math.random() * 800,
+    y: Math.random() * 800,
+    w: Math.random() * 100,
+    h: Math.random() * 100,
     fillColor: "blue",
     strokeColor: "black",
     drawMode: Math.random() > 0.5 ? "fill" : "stroke",

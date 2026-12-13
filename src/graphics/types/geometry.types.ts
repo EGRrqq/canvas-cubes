@@ -8,7 +8,8 @@ export interface I2dSize {
   w: number;
 }
 
-export interface IBoundingRect {
-  size: I2dSize;
-  point: I2dPoint;
-}
+export type IBoundingRect = I2dPoint & I2dSize;
+// export interface IBoundingRect {
+//   size: I2dSize;
+//   point: I2dPoint;
+// }

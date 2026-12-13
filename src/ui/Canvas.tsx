@@ -10,7 +10,7 @@ export default function Canvas() {
   const { requestRender } = useCanvasRenderer({
     canvasRef,
     rectsData,
-    canvasSize: CANVAS_BOUNDS.size,
+    canvasSize: { h: CANVAS_BOUNDS.h, w: CANVAS_BOUNDS.w },
   });
   const { onPointerDown, onPointerMove, onPointerUp } = useMoveRect(rectsData, CANVAS_BOUNDS);
 
@@ -22,8 +22,8 @@ export default function Canvas() {
     <div className={styles["canvas-wrapper"]}>
       <canvas
         ref={canvasRef}
-        height={CANVAS_BOUNDS.size.h}
-        width={CANVAS_BOUNDS.size.w}
+        height={CANVAS_BOUNDS.h}
+        width={CANVAS_BOUNDS.w}
         onPointerDown={onPointerDown}
         onPointerMove={handleOnPointerMove}
         onPointerUp={onPointerUp}

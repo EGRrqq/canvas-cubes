@@ -7,38 +7,30 @@ type TDrawRect = (
 
 /** метод для рисование прямоугольников с разными стилями (заливка, обводка, заливка и обводка) */
 export const drawRect: TDrawRect = (context, rect) => {
-  const {
-    size,
-    point,
-    fillColor = "black",
-    strokeColor = "black",
-    drawMode = "fill",
-    strokeWidth = 1,
-  } = rect;
+  const drawedRect: Required<IDrawRectangle> = {
+    ...rect,
+    drawMode: rect.drawMode ?? "fill",
+    fillColor: rect.fillColor ?? "black",
+    strokeColor: rect.strokeColor ?? "black",
+    strokeWidth: rect.strokeWidth ?? 1,
+  };
 
   context.save();
   context.beginPath();
 
-  context.rect(point.x, point.y, size.w, size.h);
+  context.rect(drawedRect.x, drawedRect.y, drawedRect.w, drawedRect.h);
 
-  if (drawMode === "fill" || drawMode === "fillAndStroke") {
-    context.fillStyle = fillColor;
+  if (drawedRect.drawMode === "fill" || drawedRect.drawMode === "fillAndStroke") {
+    context.fillStyle = drawedRect.fillColor;
     context.fill();
   }
-  if (drawMode === "stroke" || drawMode === "fillAndStroke") {
-    context.strokeStyle = strokeColor;
-    context.lineWidth = strokeWidth;
+  if (drawedRect.drawMode === "stroke" || drawedRect.drawMode === "fillAndStroke") {
+    context.strokeStyle = drawedRect.strokeColor;
+    context.lineWidth = drawedRect.strokeWidth;
     context.stroke();
   }
 
   context.restore();
 
-  return {
-    size,
-    point,
-    fillColor,
-    strokeColor,
-    drawMode,
-    strokeWidth,
-  };
+  return drawedRect;
 };

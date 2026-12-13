@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { rectHitTest, getRectAtPoint } from "./rectHitTest";
 import type { IRectangle, IShapeStyle } from "./rect.types";
+import type { IBoundingRect } from "../types/geometry.types";
 
 describe("rectHitTest", () => {
-  const rect = { point: { x: 10, y: 10 }, size: { w: 100, h: 50 } };
+  const rect: IBoundingRect = { x: 10, y: 10, w: 100, h: 50 };
 
   it("возвращает true внутри", () => {
     expect(rectHitTest({ x: 50, y: 30 }, rect)).toBe(true);
@@ -28,8 +29,8 @@ describe("getRectAtPoint", () => {
     strokeWidth: 1,
   };
   const rects: IRectangle[] = [
-    { ...rectStyle, id: "1", type: "rectangle", point: { x: 0, y: 0 }, size: { w: 100, h: 100 } },
-    { ...rectStyle, id: "2", type: "rectangle", point: { x: 50, y: 50 }, size: { w: 100, h: 100 } },
+    { ...rectStyle, id: "1", type: "rectangle", x: 0, y: 0, w: 100, h: 100 },
+    { ...rectStyle, id: "2", type: "rectangle", x: 50, y: 50, w: 100, h: 100 },
   ];
 
   it("находит фигуру в точке", () => {

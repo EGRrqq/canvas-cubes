@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { clampShapeBounds } from "./clampShapeBounds";
 
 describe("clampShapeBounds", () => {
-  const targetBounds = { point: { x: 0, y: 0 }, size: { w: 800, h: 800 } };
+  const targetBounds = { x: 0, y: 0, w: 800, h: 800 };
   const shapeSize = { w: 100, h: 50 };
 
   it("не меняет точку если она внутри границ", () => {

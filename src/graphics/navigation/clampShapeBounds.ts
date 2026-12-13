@@ -11,15 +11,15 @@ export const clampShapeBounds: TClampShapeBounds = ({ movedPoint, targetBounds, 
   const clampPoint: I2dPoint = { x: movedPoint.x, y: movedPoint.y };
 
   // фикс по левой и правой грани
-  if (clampPoint.x < targetBounds.point.x) clampPoint.x = targetBounds.point.x;
-  if (clampPoint.x + shapeSize.w > targetBounds.size.w) {
-    clampPoint.x = targetBounds.size.w - shapeSize.w;
+  if (clampPoint.x < targetBounds.x) clampPoint.x = targetBounds.x;
+  if (clampPoint.x + shapeSize.w > targetBounds.w) {
+    clampPoint.x = targetBounds.w - shapeSize.w;
   }
 
   // фикс по верхней и нижней грани
-  if (clampPoint.y < targetBounds.point.y) clampPoint.y = targetBounds.point.y;
-  if (clampPoint.y + shapeSize.h > targetBounds.size.h) {
-    clampPoint.y = targetBounds.size.h - shapeSize.h;
+  if (clampPoint.y < targetBounds.y) clampPoint.y = targetBounds.y;
+  if (clampPoint.y + shapeSize.h > targetBounds.h) {
+    clampPoint.y = targetBounds.h - shapeSize.h;
   }
 
   return clampPoint;

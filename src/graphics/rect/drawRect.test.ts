@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { drawRect } from "./drawRect";
 import type { IDrawRectangle } from "./rect.types";
+import type { IBoundingRect } from "../types/geometry.types";
 
 describe("drawRect", () => {
   let mockCtx: CanvasRenderingContext2D;
@@ -17,16 +18,20 @@ describe("drawRect", () => {
   });
 
   it("возвращает объект с дефолтными стилями, если они не переданы", () => {
-    const input: IDrawRectangle = {
-      point: { x: 10, y: 10 },
-      size: { w: 50, h: 50 },
+    const input: IBoundingRect = {
+      x: 10,
+      y: 10,
+      w: 50,
+      h: 50,
     };
 
     const result = drawRect(mockCtx, input);
 
     expect(result).toEqual({
-      point: { x: 10, y: 10 },
-      size: { w: 50, h: 50 },
+      x: 10,
+      y: 10,
+      w: 50,
+      h: 50,
       fillColor: "black",
       strokeColor: "black",
       drawMode: "fill",
@@ -36,8 +41,10 @@ describe("drawRect", () => {
 
   it("сохраняет переданные стили без изменений", () => {
     const input: IDrawRectangle = {
-      point: { x: 10, y: 10 },
-      size: { w: 50, h: 50 },
+      x: 10,
+      y: 10,
+      w: 50,
+      h: 50,
       fillColor: "red",
       drawMode: "stroke",
       strokeWidth: 3,

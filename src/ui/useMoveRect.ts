@@ -43,7 +43,10 @@ export const useMoveRect: TUseMoveRect = (rects, canvasBounds) => {
     if (targetShape) {
       e.currentTarget.setPointerCapture(e.pointerId);
       dragTargetShapeRef.current = targetShape;
-      moveToolRef.current.onStart(clickPoint, dragTargetShapeRef.current.point);
+      moveToolRef.current.onStart(clickPoint, {
+        x: dragTargetShapeRef.current.x,
+        y: dragTargetShapeRef.current.y,
+      });
 
       e.currentTarget.style.cursor = "move";
     }
@@ -68,7 +71,10 @@ export const useMoveRect: TUseMoveRect = (rects, canvasBounds) => {
     // обрабатываем drag состояние, т.к. dragShape устанавливается только в onPointerDown при клике
     {
       e.currentTarget.style.cursor = "move";
-      const movedRawPoint = moveToolRef.current.onMove(mousePoint, dragShape.point);
+      const movedRawPoint = moveToolRef.current.onMove(mousePoint, {
+        x: dragShape.x,
+        y: dragShape.y,
+      });
       if (!movedRawPoint) return false;
 
       let resolvedPoint: I2dPoint = movedRawPoint;
@@ -83,8 +89,8 @@ export const useMoveRect: TUseMoveRect = (rects, canvasBounds) => {
           },
           // прибавляем грани (padding) к текущей площади
           shapeSize: {
-            w: dragShape.size.w + strokePadding * 2,
-            h: dragShape.size.h + strokePadding * 2,
+            w: dragShape.w + strokePadding * 2,
+            h: dragShape.h + strokePadding * 2,
           },
         });
 
@@ -94,8 +100,8 @@ export const useMoveRect: TUseMoveRect = (rects, canvasBounds) => {
         };
       }
 
-      dragShape.point.x = resolvedPoint.x;
-      dragShape.point.y = resolvedPoint.y;
+      dragShape.x = resolvedPoint.x;
+      dragShape.y = resolvedPoint.y;
 
       return true;
     }
