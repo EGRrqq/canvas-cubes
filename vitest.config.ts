@@ -12,6 +12,9 @@ export default defineConfig({
       instances: [{ browser: "chromium" }],
       headless: true,
     },
+    benchmark: {
+      enabled: true,
+    },
   },
   resolve: {
     alias: {
