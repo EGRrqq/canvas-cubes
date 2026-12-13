@@ -10,6 +10,9 @@ const rect1: IRectangle = {
   strokeColor: "black",
   strokeWidth: 1,
 };
+Object.defineProperty(rect1, "id", { writable: false, configurable: true });
+Object.defineProperty(rect1, "type", { writable: false, configurable: true });
+
 const rect2: IRectangle = {
   id: crypto.randomUUID(),
   type: "rectangle",
@@ -20,6 +23,7 @@ const rect2: IRectangle = {
   strokeColor: "blue",
   strokeWidth: 3,
 };
-
+Object.defineProperty(rect2, "id", { writable: false, configurable: true });
+Object.defineProperty(rect2, "type", { writable: false, configurable: true });
 /** данные отрисованных прямоугольников на канвасе*/
 export const rectsData: IRectangle[] = [rect1, rect2];
