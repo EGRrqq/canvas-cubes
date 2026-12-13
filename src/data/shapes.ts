@@ -6,6 +6,9 @@ const rect1: IRectangle = {
   point: { x: 150, y: 150 },
   size: { w: 200, h: 200 },
   drawMode: "fill",
+  fillColor: "black",
+  strokeColor: "black",
+  strokeWidth: 1,
 };
 const rect2: IRectangle = {
   id: crypto.randomUUID(),
