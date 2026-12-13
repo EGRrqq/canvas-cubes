@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://lefthook.dev/schema.json
+
+pre-commit:
+  parallel: false # oxfmt должен отработать до oxlint
+  jobs:
+    - name: oxfmt
+      glob: "*.{js,jsx,ts,tsx,json,md,css}"
+      exclude:
+        - "package.json"
+        - "package-lock.json"
+      run: npm run fmt -- {staged_files} --no-error-on-unmatched-pattern
+      stage_fixed: true # авто-добавление отформатированных файлов в коммит
+
+    - name: oxlint
+      glob: "*.{js,jsx,ts,tsx}"
+      run: npm run lint -- {staged_files} --no-error-on-unmatched-pattern
+
+pre-push:
+  parallel: false
+  jobs:
+    - name: format check
+      run: npm run fmt:check
+
+    - name: lint
+      run: npm run lint
+
+    - name: test
+      run: npm run test -- --run
