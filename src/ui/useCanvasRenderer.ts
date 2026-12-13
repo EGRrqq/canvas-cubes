@@ -5,13 +5,14 @@ import { drawRect } from "@/graphics/rect/drawRect";
 import type { IRectangle } from "@/graphics/rect/rect.types";
 import type { I2dSize } from "@/graphics/types/geometry.types";
 
-type TUseCanvasRenderer = (
-  canvasRef: RefObject<HTMLCanvasElement | null>,
-  rectsData: IRectangle[],
-  canvasSize: I2dSize,
-) => { requestRender: () => void };
+interface IUseCanvasRendererProps {
+  canvasRef: RefObject<HTMLCanvasElement | null>;
+  rectsData: IRectangle[];
+  canvasSize: I2dSize;
+}
+type TUseCanvasRenderer = (props: IUseCanvasRendererProps) => { requestRender: () => void };
 
-export const useCanvasRenderer: TUseCanvasRenderer = (canvasRef, rectsData, canvasSize) => {
+export const useCanvasRenderer: TUseCanvasRenderer = ({ canvasRef, rectsData, canvasSize }) => {
   const ctxRef = useRef<CanvasRenderingContext2D>(null);
   const reqIdRef = useRef<number>(null);
   const renderRef = useRef(() => {

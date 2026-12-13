@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { rectHitTest, getRectAtPoint } from "./rectHitTest";
-import type { IRectangle } from "./rect.types";
+import type { IRectangle, IShapeStyle } from "./rect.types";
 
 describe("rectHitTest", () => {
   const rect = { point: { x: 10, y: 10 }, size: { w: 100, h: 50 } };
@@ -21,9 +21,15 @@ describe("rectHitTest", () => {
 });
 
 describe("getRectAtPoint", () => {
+  const rectStyle: IShapeStyle = {
+    drawMode: "fill",
+    fillColor: "black",
+    strokeColor: "black",
+    strokeWidth: 1,
+  };
   const rects: IRectangle[] = [
-    { id: "1", type: "rectangle", point: { x: 0, y: 0 }, size: { w: 100, h: 100 } },
-    { id: "2", type: "rectangle", point: { x: 50, y: 50 }, size: { w: 100, h: 100 } },
+    { ...rectStyle, id: "1", type: "rectangle", point: { x: 0, y: 0 }, size: { w: 100, h: 100 } },
+    { ...rectStyle, id: "2", type: "rectangle", point: { x: 50, y: 50 }, size: { w: 100, h: 100 } },
   ];
 
   it("находит фигуру в точке", () => {

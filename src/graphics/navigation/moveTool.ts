@@ -12,14 +12,13 @@ export const createMoveTool: TCreateMoveTool = () => {
     isMove = true;
     offset = { x: clickPoint.x - shapePoint.x, y: clickPoint.y - shapePoint.y };
   };
-  const onMove: ITool["onMove"] = (movePoint, shapePoint) => {
-    if (!isMove) return false;
+  const onMove: ITool["onMove"] = (movePoint) => {
+    if (!isMove) return null;
 
-    shapePoint.x = movePoint.x - offset.x;
-    shapePoint.y = movePoint.y - offset.y;
-
-    // cигнал, что нужно перерисовать кадр
-    return true;
+    return {
+      x: movePoint.x - offset.x,
+      y: movePoint.y - offset.y,
+    };
   };
   const onEnd: ITool["onEnd"] = () => {
     isMove = false;

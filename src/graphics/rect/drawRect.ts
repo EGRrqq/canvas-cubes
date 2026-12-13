@@ -1,6 +1,9 @@
 import type { IDrawRectangle } from "./rect.types";
 
-type TDrawRect = (context: CanvasRenderingContext2D, rect: IDrawRectangle) => void;
+type TDrawRect = (
+  context: CanvasRenderingContext2D,
+  rect: IDrawRectangle,
+) => Required<IDrawRectangle>;
 
 /** метод для рисование прямоугольников с разными стилями (заливка, обводка, заливка и обводка) */
 export const drawRect: TDrawRect = (context, rect) => {
@@ -12,6 +15,7 @@ export const drawRect: TDrawRect = (context, rect) => {
     drawMode = "fill",
     strokeWidth = 1,
   } = rect;
+
   context.save();
   context.beginPath();
 
@@ -28,4 +32,13 @@ export const drawRect: TDrawRect = (context, rect) => {
   }
 
   context.restore();
+
+  return {
+    size,
+    point,
+    fillColor,
+    strokeColor,
+    drawMode,
+    strokeWidth,
+  };
 };

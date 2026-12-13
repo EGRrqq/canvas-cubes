@@ -9,12 +9,15 @@ import { get2dCtx } from "@/graphics/get2dCtx";
 
 describe("Canvas Component", () => {
   let mockCtx: CanvasRenderingContext2D;
+  let clearRectMock: ReturnType<typeof vi.fn>;
   let canvas: HTMLCanvasElement;
 
   beforeEach(async () => {
     vi.clearAllMocks();
+
+    clearRectMock = vi.fn();
     mockCtx = {
-      clearRect: vi.fn(),
+      clearRect: clearRectMock,
       save: vi.fn(),
       restore: vi.fn(),
       beginPath: vi.fn(),
@@ -33,7 +36,7 @@ describe("Canvas Component", () => {
 
   it("инициализирует контекст при монтировании", () => {
     expect(get2dCtx).toHaveBeenCalledWith(canvas);
-    expect(mockCtx.clearRect).toHaveBeenCalled();
+    expect(clearRectMock).toHaveBeenCalled();
   });
 
   it("меняет курсор на pointer при наведении на фигуру", () => {
@@ -75,8 +78,7 @@ describe("Canvas Component", () => {
     );
     expect(canvas.style.cursor).toBe("move");
 
-    // сбрасываем счетчик после инициализации
-    vi.mocked(mockCtx.clearRect).mockClear();
+    clearRectMock.mockClear();
 
     // 2. двигаем мышь (перетаскиваем)
     canvas.dispatchEvent(
@@ -90,7 +92,7 @@ describe("Canvas Component", () => {
 
     // 3. ЖДЕМ завершения requestAnimationFrame
     await vi.waitFor(() => {
-      expect(mockCtx.clearRect).toHaveBeenCalled();
+      expect(clearRectMock).toHaveBeenCalled();
     });
   });
 });

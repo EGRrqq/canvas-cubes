@@ -1,3 +1,6 @@
-import type { I2dSize } from "@/graphics/types/geometry.types";
+import type { IBoundingRect } from "@/graphics/types/geometry.types";
 
-export const CANVAS_SIZE: I2dSize = { w: 800, h: 800 };
+export const CANVAS_BOUNDS: IBoundingRect = {
+  size: { w: 800, h: 800 },
+  point: { x: 0, y: 0 },
+};

@@ -2,28 +2,34 @@ import { describe, it, expect } from "vitest";
 import { createMoveTool } from "./moveTool";
 
 describe("createMoveTool", () => {
-  it("правильно вычисляет оффсет и двигает фигуру", () => {
+  it("возвращает null если движение не было инициировано", () => {
     const tool = createMoveTool();
-    const shapePoint = { x: 100, y: 100 };
-    const clickPoint = { x: 120, y: 130 }; // Кликнули со смещением
-
-    tool.onStart(clickPoint, shapePoint);
-
-    // Двигаем мышь в (150, 150)
-    const needsRender = tool.onMove({ x: 150, y: 150 }, shapePoint);
-
-    expect(needsRender).toBe(true);
-    // Оффсет был (20, 30). Фигура должна сдвинуться на (150-20, 150-30) = (130, 120)
-    expect(shapePoint).toEqual({ x: 130, y: 120 });
+    const result = tool.onMove({ x: 100, y: 100 }, { x: 0, y: 0 });
+    expect(result).toBeNull();
   });
 
-  it("не двигает фигуру, если onStart не был вызван", () => {
+  it("возвращает новые координаты с учетом оффсета, не мутируя входную точку", () => {
     const tool = createMoveTool();
     const shapePoint = { x: 100, y: 100 };
 
-    const needsRender = tool.onMove({ x: 150, y: 150 }, shapePoint);
+    // кликнули со смещением на 20, 30
+    tool.onStart({ x: 120, y: 130 }, shapePoint);
 
-    expect(needsRender).toBe(false);
+    const result = tool.onMove({ x: 150, y: 150 }, shapePoint);
+
+    // 150 - 20 = 130, 150 - 30 = 120
+    expect(result).toEqual({ x: 130, y: 120 });
+    // исходная точка не изменилась
     expect(shapePoint).toEqual({ x: 100, y: 100 });
+  });
+
+  it("возвращает null после вызова onEnd", () => {
+    const tool = createMoveTool();
+    const shapePoint = { x: 100, y: 100 };
+
+    tool.onStart({ x: 120, y: 130 }, shapePoint);
+    tool.onEnd();
+
+    expect(tool.onMove({ x: 150, y: 150 }, shapePoint)).toBeNull();
   });
 });
