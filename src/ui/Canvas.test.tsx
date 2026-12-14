@@ -1,5 +1,6 @@
-import { render } from "vitest-browser-react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render } from "vitest-browser-react";
+
 import Canvas from "./Canvas";
 
 vi.mock("@/graphics/get2dCtx", () => ({ get2dCtx: vi.fn() }));

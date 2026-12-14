@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
+
+import type { IRectangle } from "@/graphics/rect/rect.types";
+import type { I2dSize } from "@/graphics/types/geometry.types";
+
 import { dprScale } from "@/graphics/dprScale";
 import { get2dCtx } from "@/graphics/get2dCtx";
 import { drawRect } from "@/graphics/rect/drawRect";
-import type { IRectangle } from "@/graphics/rect/rect.types";
-import type { I2dSize } from "@/graphics/types/geometry.types";
 
 interface IUseCanvasRendererProps {
   canvasRef: RefObject<HTMLCanvasElement | null>;

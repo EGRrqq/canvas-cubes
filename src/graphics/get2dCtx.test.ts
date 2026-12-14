@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
 import { get2dCtx, NON_2D_PROBE } from "./get2dCtx";
 
 describe("get2dCtx", () => {

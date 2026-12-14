@@ -1,6 +1,8 @@
 import { test } from "vitest";
-import { drawRect } from "./drawRect";
+
 import type { IRectangle } from "./rect.types";
+
+import { drawRect } from "./drawRect";
 
 test("drawRect performance", async ({ bench }) => {
   const canvas = document.createElement("canvas");

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
 import { dprScale, SCALE_SIZE_DEFAULT } from "./dprScale";
 
 describe("dprScale", () => {

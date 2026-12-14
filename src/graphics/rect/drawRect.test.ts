@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { drawRect } from "./drawRect";
-import type { IDrawRectangle } from "./rect.types";
+
 import type { IBoundingRect } from "../types/geometry.types";
+import type { IDrawRectangle } from "./rect.types";
+
+import { drawRect } from "./drawRect";
 
 describe("drawRect", () => {
   let mockCtx: CanvasRenderingContext2D;

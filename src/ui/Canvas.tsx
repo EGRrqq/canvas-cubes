@@ -1,8 +1,10 @@
 import { useRef } from "react";
-import styles from "./canvas.module.css";
-import { CANVAS_BOUNDS } from "./canvas-contants";
-import { useCanvasRenderer } from "./useCanvasRenderer";
+
 import { rectsData } from "@/data/shapes";
+
+import { CANVAS_BOUNDS } from "./canvas-contants";
+import styles from "./canvas.module.css";
+import { useCanvasRenderer } from "./useCanvasRenderer";
 import { useMoveRect } from "./useMoveRect";
 
 export default function Canvas() {

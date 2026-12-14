@@ -1,11 +1,14 @@
+import React, { useRef } from "react";
+
+import type { IRectangle } from "@/graphics/rect/rect.types";
+import type { I2dPoint, IBoundingRect } from "@/graphics/types/geometry.types";
+import type { ITool } from "@/graphics/types/tool.types";
+
 import { clampShapeBounds } from "@/graphics/navigation/clampShapeBounds";
 import { createMoveTool } from "@/graphics/navigation/moveTool";
 import { getRenderedPadding } from "@/graphics/rect/getRenderedPadding";
-import type { IRectangle } from "@/graphics/rect/rect.types";
 import { getRectAtPoint } from "@/graphics/rect/rectHitTest";
-import type { I2dPoint, IBoundingRect } from "@/graphics/types/geometry.types";
-import type { ITool } from "@/graphics/types/tool.types";
-import React, { useRef } from "react";
+
 import { toCanvasPoint } from "./toCanvasPoint";
 
 interface IPointerMove {

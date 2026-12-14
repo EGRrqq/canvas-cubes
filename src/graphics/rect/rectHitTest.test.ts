@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { rectHitTest, getRectAtPoint } from "./rectHitTest";
-import type { IRectangle, IShapeStyle } from "./rect.types";
+
 import type { IBoundingRect } from "../types/geometry.types";
+import type { IRectangle, IShapeStyle } from "./rect.types";
+
+import { rectHitTest, getRectAtPoint } from "./rectHitTest";
 
 describe("rectHitTest", () => {
   const rect: IBoundingRect = { x: 10, y: 10, w: 100, h: 50 };
