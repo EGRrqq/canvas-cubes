@@ -7,7 +7,9 @@ export interface IShapeStyle {
   fillColor: CanvasFillStrokeStyles["fillStyle"];
   strokeColor: CanvasFillStrokeStyles["strokeStyle"];
   drawMode: TDrawMode;
-  strokeWidth: number;
+  strokeWidth: CanvasPathDrawingStyles["lineWidth"];
+  strokeLineDash: Parameters<CanvasPathDrawingStyles["setLineDash"]>[0];
+  strokeLineDashOffset: CanvasPathDrawingStyles["lineDashOffset"];
 }
 
 export type IDrawRectangle = IBoundingRect & Partial<IShapeStyle>;

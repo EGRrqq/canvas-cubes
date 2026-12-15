@@ -29,6 +29,8 @@ describe("getRectAtPoint", () => {
     fillColor: "black",
     strokeColor: "black",
     strokeWidth: 1,
+    strokeLineDash: [],
+    strokeLineDashOffset: 0,
   };
   const rects: IRectangle[] = [
     { ...rectStyle, id: "1", type: "rectangle", x: 0, y: 0, w: 100, h: 100 },

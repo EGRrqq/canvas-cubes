@@ -16,17 +16,18 @@ interface IPointerMove {
   onPointerMove: (e: React.PointerEvent<HTMLCanvasElement>) => boolean;
   onPointerUp: (e: React.PointerEvent<HTMLCanvasElement>) => void;
 }
-type TUseMoveRect = (rects: IRectangle[], canvasBounds?: IBoundingRect) => IPointerMove;
+type TUseMoveRect = (props: {
+  rects: IRectangle[];
+  setSelectedId: (id: IRectangle["id"] | null) => void;
+  canvasBounds?: IBoundingRect; // size и origin point канваса, также является флагом - если передали границы, то зажимаем фигуры в рамках bounds
+}) => IPointerMove;
 
 /** хук для перемещения любого объекта на канвасе,
  * пока сильно завязан с прямоугольником:
  * - todo: убрать зависимость на прямоугольниках rects: IRectangle[], IRectangle
  * - todo: getRectAtPoint должна замениться на общую проп функцию для определения таргета
- * @param {IRectangle[]} rects данные по объектам на канвасе
- * @param {IBoundingRect} [canvasBounds] size и origin point канваса, также является флагом - если передали границы, то зажимаем фигуры в рамках bounds
- * @returns {IPointerMove}
  */
-export const useMoveRect: TUseMoveRect = (rects, canvasBounds) => {
+export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }) => {
   // dragShapeRef может быть true только если e.target действительно canvas
   const dragShapeRef = useRef<IRectangle | null>(null);
   const isHoveredPrevRef = useRef<boolean>(false);
@@ -48,7 +49,10 @@ export const useMoveRect: TUseMoveRect = (rects, canvasBounds) => {
       e.currentTarget.setPointerCapture(e.pointerId);
       dragShapeRef.current = targetShape;
       moveToolRef.current.onStart(mousePoint, { x: targetShape.x, y: targetShape.y });
+      setSelectedId(targetShape.id);
       e.currentTarget.style.cursor = "move";
+    } else {
+      setSelectedId(null);
     }
   };
 

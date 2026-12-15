@@ -7,8 +7,10 @@ import { drawRect } from "./drawRect";
 
 describe("drawRect", () => {
   let mockCtx: CanvasRenderingContext2D;
+  let setLineDashMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    setLineDashMock = vi.fn();
     mockCtx = {
       save: vi.fn(),
       restore: vi.fn(),
@@ -16,6 +18,8 @@ describe("drawRect", () => {
       rect: vi.fn(),
       fill: vi.fn(),
       stroke: vi.fn(),
+      setLineDash: setLineDashMock,
+      lineDashOffset: 0,
     } as unknown as CanvasRenderingContext2D;
   });
 
@@ -38,6 +42,8 @@ describe("drawRect", () => {
       strokeColor: "black",
       drawMode: "fill",
       strokeWidth: 1,
+      strokeLineDash: [],
+      strokeLineDashOffset: 0,
     });
   });
 
@@ -59,5 +65,22 @@ describe("drawRect", () => {
     expect(result.strokeWidth).toBe(3);
     // проверяем что дефолт применился только к тому что не передали
     expect(result.strokeColor).toBe("black");
+  });
+
+  it("применяет пунктир обводки к контексту", () => {
+    const input: IDrawRectangle = {
+      x: 10,
+      y: 10,
+      w: 50,
+      h: 50,
+      drawMode: "stroke",
+      strokeLineDash: [5, 5],
+      strokeLineDashOffset: 2,
+    };
+
+    drawRect(mockCtx, input);
+
+    expect(setLineDashMock).toHaveBeenCalledWith([5, 5]);
+    expect(mockCtx.lineDashOffset).toBe(2);
   });
 });

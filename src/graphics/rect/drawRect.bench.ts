@@ -21,6 +21,8 @@ test("drawRect performance", async ({ bench }) => {
     strokeColor: "black",
     drawMode: Math.random() > 0.5 ? "fill" : "stroke",
     strokeWidth: 2,
+    strokeLineDash: [5, 10, 15],
+    strokeLineDashOffset: 7,
   }));
 
   await bench("render 2000 rects", () => {

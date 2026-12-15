@@ -11,6 +11,8 @@ const rect1: IRectangle = {
   fillColor: "black",
   strokeColor: "black",
   strokeWidth: 1,
+  strokeLineDash: [],
+  strokeLineDashOffset: 0,
 };
 Object.defineProperty(rect1, "id", { writable: false, configurable: true });
 Object.defineProperty(rect1, "type", { writable: false, configurable: true });
@@ -24,8 +26,10 @@ const rect2: IRectangle = {
   h: 200,
   drawMode: "fillAndStroke",
   fillColor: "orange",
-  strokeColor: "blue",
+  strokeColor: "salmon",
   strokeWidth: 3,
+  strokeLineDash: [],
+  strokeLineDashOffset: 0,
 };
 Object.defineProperty(rect2, "id", { writable: false, configurable: true });
 Object.defineProperty(rect2, "type", { writable: false, configurable: true });

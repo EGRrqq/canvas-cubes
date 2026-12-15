@@ -13,6 +13,8 @@ export const drawRect: TDrawRect = (context, rect) => {
     fillColor: rect.fillColor ?? "black",
     strokeColor: rect.strokeColor ?? "black",
     strokeWidth: rect.strokeWidth ?? 1,
+    strokeLineDash: rect.strokeLineDash ?? [],
+    strokeLineDashOffset: rect.strokeLineDashOffset ?? 0,
   };
 
   context.save();
@@ -27,6 +29,8 @@ export const drawRect: TDrawRect = (context, rect) => {
   if (drawedRect.drawMode === "stroke" || drawedRect.drawMode === "fillAndStroke") {
     context.strokeStyle = drawedRect.strokeColor;
     context.lineWidth = drawedRect.strokeWidth;
+    context.setLineDash(drawedRect.strokeLineDash);
+    context.lineDashOffset = drawedRect.strokeLineDashOffset;
     context.stroke();
   }
 
