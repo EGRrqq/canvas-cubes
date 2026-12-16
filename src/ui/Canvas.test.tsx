@@ -4,15 +4,24 @@ import { render } from "vitest-browser-react";
 import { rectsData } from "@/data/shapes";
 
 import Canvas from "./Canvas";
-import { SELECTION_DASH } from "./drawSelectionOverlay";
 
+vi.mock("./drawSelectionOverlay", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./drawSelectionOverlay")>();
+  return {
+    ...actual,
+    drawSelectionOverlay: vi.fn(actual.drawSelectionOverlay),
+  };
+});
 vi.mock("@/graphics/get2dCtx", () => ({ get2dCtx: vi.fn() }));
 vi.mock("@/graphics/dprScale", () => ({ dprScale: vi.fn() }));
 
 import { get2dCtx } from "@/graphics/get2dCtx";
 
+import { drawSelectionOverlay, SELECTION_DASH } from "./drawSelectionOverlay";
+
 describe("Canvas компонент", () => {
   const initialPositions = rectsData.map(({ x, y }) => ({ x, y }));
+  const overlaySpy = vi.mocked(drawSelectionOverlay);
 
   let mockCtx: CanvasRenderingContext2D;
   let clearRectMock: ReturnType<typeof vi.fn>;
@@ -64,31 +73,59 @@ describe("Canvas компонент", () => {
     expect(clearRectMock).toHaveBeenCalled();
   });
 
-  it("показывает выделение после клика по кубику", async () => {
+  it("показывает выделение после клика по куб", async () => {
     canvas.dispatchEvent(
       pointerEvent("pointerdown", { x: 210, y: 210 }, { button: 0, pointerId: 1 }),
     );
 
     await vi.waitFor(() => {
-      expect(setLineDashMock).toHaveBeenCalledWith(SELECTION_DASH);
+      expect(overlaySpy).toHaveBeenCalled();
+    });
+    expect(setLineDashMock).toHaveBeenCalledWith(SELECTION_DASH);
+  });
+
+  it("анимирует пунктир выделения (marching ants)", async () => {
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 210, y: 210 }, { button: 0, pointerId: 1 }),
+    );
+
+    await vi.waitFor(() => {
+      const offsets = overlaySpy.mock.calls.map(([arg]) => arg.strokeLineDashOffset ?? 0);
+      expect(Math.max(...offsets)).toBeGreaterThan(0);
     });
   });
 
-  it("не показывает выделение при клике в пустоту", async () => {
+  it("не показывает выделение при клике в пустоту", () => {
     canvas.dispatchEvent(
       pointerEvent("pointerdown", { x: 10, y: 10 }, { button: 0, pointerId: 1 }),
     );
 
-    await vi.waitFor(() => {
-      expect(clearRectMock).toHaveBeenCalled();
-    });
-    expect(setLineDashMock).not.toHaveBeenCalledWith(SELECTION_DASH);
+    expect(overlaySpy).not.toHaveBeenCalled();
+  });
+
+  it("снимает выделение при клике в пустоту", async () => {
+    // выделяем куб
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 210, y: 210 }, { button: 0, pointerId: 1 }),
+    );
+    await vi.waitFor(() => expect(overlaySpy).toHaveBeenCalled());
+    canvas.dispatchEvent(pointerEvent("pointerup", { x: 210, y: 210 }, { pointerId: 1 }));
+
+    // чистим историю вызовов
+    overlaySpy.mockClear();
+    clearRectMock.mockClear();
+
+    // клик в пустоту → деселект
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 10, y: 10 }, { button: 0, pointerId: 1 }),
+    );
+
+    await vi.waitFor(() => expect(clearRectMock).toHaveBeenCalled());
+    expect(overlaySpy).not.toHaveBeenCalled();
   });
 
   it("меняет курсор на pointer при наведении на фигуру", () => {
-    // точка внутри первого куба
     canvas.dispatchEvent(pointerEvent("pointermove", { x: 210, y: 210 }));
-
     expect(canvas.style.cursor).toBe("pointer");
   });
 
@@ -111,12 +148,10 @@ describe("Canvas компонент", () => {
 
     canvas.dispatchEvent(pointerEvent("pointermove", { x: 250, y: 250 }, { pointerId: 1 }));
 
-    await vi.waitFor(() => {
-      expect(clearRectMock).toHaveBeenCalled();
-    });
+    await vi.waitFor(() => expect(clearRectMock).toHaveBeenCalled());
   });
 
-  it("удерживает кубик в границах площадки при перетаскивании", async () => {
+  it("удерживает куб в границах площадки при перетаскивании", async () => {
     canvas.dispatchEvent(
       pointerEvent("pointerdown", { x: 210, y: 210 }, { button: 0, pointerId: 1 }),
     );
@@ -124,9 +159,7 @@ describe("Canvas компонент", () => {
 
     canvas.dispatchEvent(pointerEvent("pointermove", { x: 1000, y: 1000 }, { pointerId: 1 }));
 
-    await vi.waitFor(() => {
-      expect(clearRectMock).toHaveBeenCalled();
-    });
+    await vi.waitFor(() => expect(clearRectMock).toHaveBeenCalled());
 
     expect(rectsData[0].x).toBe(600);
     expect(rectsData[0].y).toBe(600);

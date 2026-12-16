@@ -65,4 +65,10 @@ describe("drawSelectionOverlay", () => {
     expect(fillMock).not.toHaveBeenCalled();
     expect(strokeMock).toHaveBeenCalledTimes(1);
   });
+
+  it("не мутирует исходный объект фигуры", () => {
+    const snapshot = { ...rect };
+    drawSelectionOverlay({ ctx: mockCtx, rect });
+    expect(rect).toEqual(snapshot);
+  });
 });
