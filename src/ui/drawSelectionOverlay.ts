@@ -7,16 +7,19 @@ type TDrawSelectionOverlay = (props: {
   rect: IRectangle;
   strokeLineDashOffset?: IRectangle["strokeLineDashOffset"];
 }) => void;
-type TSelectionData = Partial<IShapeStyle>;
+type TSelectionData = Pick<
+  IShapeStyle,
+  "drawMode" | "strokeColor" | "strokeWidth" | "strokeLineDash"
+>;
 
 const PADDING: number = 4;
-export const SELECTION_DASH: readonly number[] = Object.freeze([5, 5]);
-const SELECTION_DATA: TSelectionData = {
+export const SELECTION_DASH: Readonly<IRectangle["strokeLineDash"]> = Object.freeze([5, 5]);
+const SELECTION_DATA: Readonly<TSelectionData> = Object.freeze({
   drawMode: "stroke",
   strokeColor: "blue",
   strokeWidth: 3,
   strokeLineDash: SELECTION_DASH,
-};
+});
 
 /** функция для рендера bounding box для выбранной фигуры */
 export const drawSelectionOverlay: TDrawSelectionOverlay = ({

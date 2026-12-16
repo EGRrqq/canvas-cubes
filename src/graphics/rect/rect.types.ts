@@ -8,7 +8,7 @@ export interface IShapeStyle {
   strokeColor: CanvasFillStrokeStyles["strokeStyle"];
   drawMode: TDrawMode;
   strokeWidth: CanvasPathDrawingStyles["lineWidth"];
-  strokeLineDash: Parameters<CanvasPathDrawingStyles["setLineDash"]>[0];
+  strokeLineDash: Readonly<Parameters<CanvasPathDrawingStyles["setLineDash"]>[0]>;
   strokeLineDashOffset: CanvasPathDrawingStyles["lineDashOffset"];
 }
 
