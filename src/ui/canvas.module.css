@@ -1,4 +1,5 @@
 .canvas-wrapper {
+  position: relative;
   border: 0.25rem solid darkmagenta;
   border-style: dashed;
   border-radius: 0.25rem;

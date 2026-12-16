@@ -20,13 +20,14 @@ import { get2dCtx } from "@/graphics/get2dCtx";
 import { drawSelectionOverlay, SELECTION_DASH } from "./drawSelectionOverlay";
 
 describe("Canvas компонент", () => {
-  const initialPositions = rectsData.map(({ x, y }) => ({ x, y }));
+  const initialRects = rectsData.map(({ x, y, fillColor }) => ({ x, y, fillColor }));
   const overlaySpy = vi.mocked(drawSelectionOverlay);
 
   let mockCtx: CanvasRenderingContext2D;
   let clearRectMock: ReturnType<typeof vi.fn>;
   let setLineDashMock: ReturnType<typeof vi.fn>;
   let canvas: HTMLCanvasElement;
+  let screen: Awaited<ReturnType<typeof render>>;
 
   const pointerEvent = (type: string, point: { x: number; y: number }, init?: PointerEventInit) => {
     const box = canvas.getBoundingClientRect();
@@ -42,8 +43,9 @@ describe("Canvas компонент", () => {
     vi.clearAllMocks();
 
     rectsData.forEach((rect, index) => {
-      rect.x = initialPositions[index].x;
-      rect.y = initialPositions[index].y;
+      rect.x = initialRects[index].x;
+      rect.y = initialRects[index].y;
+      rect.fillColor = initialRects[index].fillColor;
     });
 
     clearRectMock = vi.fn();
@@ -64,7 +66,7 @@ describe("Canvas компонент", () => {
     } as unknown as CanvasRenderingContext2D;
     vi.mocked(get2dCtx).mockReturnValue(mockCtx);
 
-    const screen = await render(<Canvas />);
+    screen = await render(<Canvas />);
     canvas = screen.container.querySelector("canvas")!;
   });
 
@@ -163,5 +165,36 @@ describe("Canvas компонент", () => {
 
     expect(rectsData[0].x).toBe(600);
     expect(rectsData[0].y).toBe(600);
+  });
+
+  it("показывает палитру после выбора кубика", async () => {
+    expect(screen.container.querySelector("button")).toBeNull();
+
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 210, y: 210 }, { button: 0, pointerId: 1 }),
+    );
+
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector("button")).not.toBeNull();
+    });
+  });
+
+  it("меняет цвет выбранного кубика при клике на палитре", async () => {
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 210, y: 210 }, { button: 0, pointerId: 1 }),
+    );
+
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector("button")).not.toBeNull();
+    });
+
+    const orangeButton = screen.container.querySelector(
+      'button[aria-label="цвет оранжевый"]',
+    ) as HTMLButtonElement;
+    orangeButton.click();
+
+    await vi.waitFor(() => {
+      expect(rectsData[0].fillColor).toBe("#fdba74");
+    });
   });
 });
