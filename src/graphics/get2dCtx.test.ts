@@ -2,11 +2,13 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-import { get2dCtx, NON_2D_PROBE } from "./get2dCtx";
+import { get2dCtx } from "./get2dCtx";
 
 describe("get2dCtx", () => {
   let canvas: HTMLCanvasElement;
   let getContext: ReturnType<typeof vi.spyOn>;
+
+  const NON_2D_PROBE = Object.freeze(["bitmaprenderer", "webgl", "webgl2", "webgpu"] as const);
 
   beforeEach(() => {
     canvas = document.createElement("canvas");

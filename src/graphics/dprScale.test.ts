@@ -2,13 +2,15 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-import { dprScale, SCALE_SIZE_DEFAULT } from "./dprScale";
+import { dprScale } from "./dprScale";
 
 describe("dprScale", () => {
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
   let scaleMock: ReturnType<typeof vi.fn>;
   let dprSpy: ReturnType<typeof vi.spyOn>;
+
+  const SCALE_SIZE_DEFAULT = Object.freeze({ w: 300, h: 300 });
 
   const DPR = 2;
   const W = 800;
