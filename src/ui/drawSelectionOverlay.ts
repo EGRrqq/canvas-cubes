@@ -13,7 +13,7 @@ type TSelectionData = Pick<
 >;
 
 const PADDING: number = 4;
-export const SELECTION_DASH: Readonly<IRectangle["strokeLineDash"]> = Object.freeze([5, 5]);
+export const SELECTION_DASH: IRectangle["strokeLineDash"] = Object.freeze([5, 5]);
 const SELECTION_DATA: Readonly<TSelectionData> = Object.freeze({
   drawMode: "stroke",
   strokeColor: "blue",
