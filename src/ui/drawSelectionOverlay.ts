@@ -1,10 +1,11 @@
 import type { IRectangle, IShapeStyle } from "@/graphics/rect/rect.types";
+import type { IBoundingRect } from "@/graphics/types/geometry.types";
 
 import { drawRect } from "@/graphics/rect/drawRect";
 
 type TDrawSelectionOverlay = (props: {
   ctx: CanvasRenderingContext2D;
-  rect: IRectangle;
+  rect: IBoundingRect;
   strokeLineDashOffset?: IRectangle["strokeLineDashOffset"];
 }) => void;
 type TSelectionData = Pick<
