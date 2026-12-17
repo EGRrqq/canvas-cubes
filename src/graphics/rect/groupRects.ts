@@ -61,12 +61,16 @@ const withinBounds = (m: IBoundingRect, bounds: IBoundingRect): boolean =>
 const overlaps = (a: IBoundingRect, b: IBoundingRect): boolean =>
   overlapsX(a, b) && overlapsY(a, b);
 
-export const getSnapDelta = (
-  mover: IBoundingRect,
-  obstacles: IBoundingRect[],
-  bounds: IBoundingRect | undefined,
-  snapRadius = 0,
-): { x: number; y: number } => {
+export interface ISnapDeltaProps {
+  mover: IBoundingRect;
+  obstacles: IBoundingRect[];
+  bounds: IBoundingRect | undefined;
+  snapRadius?: number;
+}
+
+export type TGetSnapDelta = (props: ISnapDeltaProps) => { x: number; y: number };
+
+export const getSnapDelta: TGetSnapDelta = ({ mover, obstacles, bounds, snapRadius = 0 }) => {
   if (snapRadius <= 0) return { x: 0, y: 0 };
 
   let snapX = 0;
@@ -119,15 +123,21 @@ export const getCommonFillColor = (rects: IRectangle[]): string | null => {
   return first;
 };
 
+export interface IMergeGroupsOnContactProps {
+  allRects: IRectangle[];
+  movedMembers: IRectangle[];
+  snapRadius?: number;
+}
+
 /**
  * объединяет группы при контакте перемещённых членов с внешними прямоугольниками.
  * мутация: выставляет groupId у rects.
  */
-export const mergeGroupsOnContact = (
-  allRects: IRectangle[],
-  movedMembers: IRectangle[],
+export const mergeGroupsOnContact = ({
+  allRects,
+  movedMembers,
   snapRadius = 0,
-): boolean => {
+}: IMergeGroupsOnContactProps): boolean => {
   const movedIds = new Set(movedMembers.map((r) => r.id));
   let changed = false;
 
