@@ -13,6 +13,7 @@ const rect1: IRectangle = {
   strokeWidth: 1,
   strokeLineDash: [],
   strokeLineDashOffset: 0,
+  groupId: null,
 };
 Object.defineProperty(rect1, "id", { writable: false, configurable: true });
 Object.defineProperty(rect1, "type", { writable: false, configurable: true });
@@ -30,6 +31,7 @@ const rect2: IRectangle = {
   strokeWidth: 3,
   strokeLineDash: [],
   strokeLineDashOffset: 0,
+  groupId: null,
 };
 Object.defineProperty(rect2, "id", { writable: false, configurable: true });
 Object.defineProperty(rect2, "type", { writable: false, configurable: true });
