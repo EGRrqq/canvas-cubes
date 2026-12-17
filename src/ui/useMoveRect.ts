@@ -106,6 +106,12 @@ export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }
 
     dragShape.x = dragShape.x + dx;
     dragShape.y = dragShape.y + dy;
+
+    // считаем offset от фактической позиции, чтобы обратное движение начиналось сразу (без "мёртвой зоны" до возврата курсора к старому grab-point).
+    if (dx !== wantedDx || dy !== wantedDy) {
+      moveToolRef.current.onStart(mousePoint, { x: dragShape.x, y: dragShape.y });
+    }
+
     return true;
   };
 
