@@ -21,6 +21,7 @@ describe("drawSelectionOverlay", () => {
     y: 20,
     w: 100,
     h: 50,
+    groupId: null,
   };
 
   let mockCtx: CanvasRenderingContext2D;
