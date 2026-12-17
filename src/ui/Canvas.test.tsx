@@ -201,4 +201,28 @@ describe("Canvas компонент", () => {
       expect(rectsData[0].fillColor).toBe("#fdba74");
     });
   });
+
+  it("останавливается перед другим кубиком при перетаскивании (коллизия)", async () => {
+    // rect1 (fill, 100x100 200x200) тащим вправо к rect2.
+    // rect2 сдвигаем на x=400,y=200 (Y-перекрытие есть). rect2 fillAndStroke strokeWidth=3 =>
+    // визуальный padded-left = 400 - 1.5 = 398.5, значит rect1 должен остановиться на x = 198.5.
+    rectsData[1].x = 400;
+    rectsData[1].y = 200;
+
+    const startX = rectsData[0].x;
+
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 110, y: 110 }, { button: 0, pointerId: 1 }),
+    );
+    clearRectMock.mockClear();
+
+    canvas.dispatchEvent(pointerEvent("pointermove", { x: 500, y: 110 }, { pointerId: 1 }));
+
+    await vi.waitFor(() => expect(clearRectMock).toHaveBeenCalled());
+
+    // Движение реально произошло, но упёрлось в obstacle (не доехало до курсора и не проехало сквозь).
+    expect(rectsData[0].x).toBeGreaterThan(startX);
+    expect(rectsData[0].x).toBe(198.5);
+    expect(rectsData[0].y).toBe(100);
+  });
 });
