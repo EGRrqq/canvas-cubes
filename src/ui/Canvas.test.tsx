@@ -20,7 +20,12 @@ import { get2dCtx } from "@/graphics/get2dCtx";
 import { drawSelectionOverlay, SELECTION_DASH } from "./drawSelectionOverlay";
 
 describe("Canvas компонент", () => {
-  const initialRects = rectsData.map(({ x, y, fillColor }) => ({ x, y, fillColor }));
+  const initialRects = rectsData.map(({ x, y, fillColor, groupId }) => ({
+    x,
+    y,
+    fillColor,
+    groupId,
+  }));
   const overlaySpy = vi.mocked(drawSelectionOverlay);
 
   let mockCtx: CanvasRenderingContext2D;
@@ -46,6 +51,7 @@ describe("Canvas компонент", () => {
       rect.x = initialRects[index].x;
       rect.y = initialRects[index].y;
       rect.fillColor = initialRects[index].fillColor;
+      rect.groupId = initialRects[index].groupId;
     });
 
     clearRectMock = vi.fn();
@@ -224,5 +230,106 @@ describe("Canvas компонент", () => {
     expect(rectsData[0].x).toBeGreaterThan(startX);
     expect(rectsData[0].x).toBe(198.5);
     expect(rectsData[0].y).toBe(100);
+  });
+
+  it("объединяет кубики в группу при контакте и двигает их вместе", async () => {
+    // rect2 ставим справа так, чтобы при движении rect1 вправо был контакт
+    rectsData[1].x = 400;
+    rectsData[1].y = 100;
+
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 110, y: 110 }, { button: 0, pointerId: 1 }),
+    );
+    clearRectMock.mockClear();
+    canvas.dispatchEvent(pointerEvent("pointermove", { x: 250, y: 110 }, { pointerId: 1 }));
+
+    await vi.waitFor(() => expect(clearRectMock).toHaveBeenCalled());
+
+    // после контакта они должны попасть в одну группу
+    expect(rectsData[0].groupId).toBeTruthy();
+    expect(rectsData[1].groupId).toBe(rectsData[0].groupId);
+
+    // и двигаться вместе с сохранением относительного смещения
+    const relX = rectsData[1].x - rectsData[0].x;
+    canvas.dispatchEvent(pointerEvent("pointermove", { x: 300, y: 110 }, { pointerId: 1 }));
+    await vi.waitFor(() => expect(rectsData[0].x).toBeGreaterThan(200));
+    expect(rectsData[1].x - rectsData[0].x).toBe(relX);
+  });
+
+  it("после merge в drag палитра сразу меняет цвет всей группы", async () => {
+    // делаем merge во время drag
+    rectsData[1].x = 400;
+    rectsData[1].y = 100;
+
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 110, y: 110 }, { button: 0, pointerId: 1 }),
+    );
+    canvas.dispatchEvent(pointerEvent("pointermove", { x: 250, y: 110 }, { pointerId: 1 }));
+    await vi.waitFor(() => expect(rectsData[0].groupId).toBeTruthy());
+
+    // палитра уже видна (выбор был на pointerdown), клик должен покрасить оба rect
+    const orangeButton = screen.container.querySelector(
+      'button[aria-label="цвет оранжевый"]',
+    ) as HTMLButtonElement;
+    orangeButton.click();
+
+    await vi.waitFor(() => {
+      expect(rectsData[0].fillColor).toBe("#fdba74");
+      expect(rectsData[1].fillColor).toBe("#fdba74");
+    });
+  });
+
+  it("показывает overlay по union bounds группы и active color только при общем цвете", async () => {
+    rectsData[0].groupId = "g1";
+    rectsData[1].groupId = "g1";
+    rectsData[0].x = 100;
+    rectsData[0].y = 100;
+    rectsData[1].x = 400;
+    rectsData[1].y = 250;
+    rectsData[0].fillColor = "#d8b4fe";
+    rectsData[1].fillColor = "#99f6e4";
+
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 110, y: 110 }, { button: 0, pointerId: 1 }),
+    );
+
+    await vi.waitFor(() => expect(overlaySpy).toHaveBeenCalled());
+    const last = overlaySpy.mock.calls.at(-1)?.[0] as any;
+    expect(last.rect).toEqual({ x: 100, y: 100, w: 500, h: 350 });
+
+    const buttons = Array.from(screen.container.querySelectorAll("button")) as HTMLButtonElement[];
+    expect(buttons.some((b) => b.getAttribute("aria-pressed") === "true")).toBe(false);
+
+    // выравниваем цвет группы и проверяем, что active появится
+    const purple = screen.container.querySelector(
+      'button[aria-label="цвет фиолетовый"]',
+    ) as HTMLButtonElement;
+    purple.click();
+    await vi.waitFor(() => {
+      expect(rectsData[0].fillColor).toBe("#d8b4fe");
+      expect(rectsData[1].fillColor).toBe("#d8b4fe");
+      const btns = Array.from(screen.container.querySelectorAll("button")) as HTMLButtonElement[];
+      const pressed = btns.find((b) => b.getAttribute("aria-pressed") === "true");
+      expect(pressed?.getAttribute("aria-label")).toBe("цвет фиолетовый");
+    });
+  });
+
+  it("магнитит к контакту при snapRadius > 0 (без полного доведения курсором)", async () => {
+    // ставим rect2 так, чтобы зазор был в пределах SNAP_RADIUS (10), но курсор не доезжает до контакта
+    // rect1.x старт 100, хотим финал около 198.5 (контакт), но двигаем курсор так, чтобы без snap было ~193
+    rectsData[1].x = 400; // padded left 398.5
+    rectsData[1].y = 100;
+
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 110, y: 110 }, { button: 0, pointerId: 1 }),
+    ); // grab at 10px inside rect1
+    clearRectMock.mockClear();
+    // move cursor to x=203 => desired rect.x = 193 (gap ~5.5px), within snapRadius 10 => should snap to 198.5
+    canvas.dispatchEvent(pointerEvent("pointermove", { x: 203, y: 110 }, { pointerId: 1 }));
+
+    await vi.waitFor(() => expect(clearRectMock).toHaveBeenCalled());
+    expect(rectsData[0].x).toBe(198.5);
+    expect(rectsData[0].groupId).toBeTruthy();
+    expect(rectsData[1].groupId).toBe(rectsData[0].groupId);
   });
 });

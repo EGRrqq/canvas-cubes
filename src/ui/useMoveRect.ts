@@ -1,12 +1,17 @@
 import React, { useRef } from "react";
 
 import type { IRectangle } from "@/graphics/rect/rect.types";
-import type { IBoundingRect } from "@/graphics/types/geometry.types";
+import type { IBoundingRect, I2dPoint } from "@/graphics/types/geometry.types";
 import type { ITool } from "@/graphics/types/tool.types";
 
 import { createMoveTool } from "@/graphics/navigation/moveTool";
 import { resolveCollisions } from "@/graphics/navigation/resolveCollisions";
-import { getRenderedPadding } from "@/graphics/rect/getRenderedPadding";
+import {
+  getRectGroupMembers,
+  getSnapDelta,
+  mergeGroupsOnContact,
+  toPaddedBounds,
+} from "@/graphics/rect/groupRects";
 import { getRectAtPoint } from "@/graphics/rect/rectHitTest";
 
 import { toCanvasPoint } from "./toCanvasPoint";
@@ -20,26 +25,47 @@ type TUseMoveRect = (props: {
   rects: IRectangle[];
   setSelectedId: (id: IRectangle["id"] | null) => void;
   canvasBounds?: IBoundingRect;
+  snapRadius?: number;
+  onGroupChange?: () => void;
 }) => IPointerMove;
-
-const toPadded = (r: IRectangle): IBoundingRect => {
-  const pad = getRenderedPadding(r.drawMode, r.strokeWidth);
-  return { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
-};
 
 /** хук для перемещения любого объекта на канвасе,
  * пока сильно завязан с прямоугольником:
  * - todo: убрать зависимость на прямоугольниках rects: IRectangle[], IRectangle
  * - todo: getRectAtPoint должна замениться на общую проп функцию для определения таргета
  */
-export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }) => {
+export const useMoveRect: TUseMoveRect = ({
+  rects,
+  setSelectedId,
+  canvasBounds,
+  snapRadius = 0,
+  onGroupChange,
+}) => {
   // dragShapeRef может быть true только если e.target действительно canvas
   const dragShapeRef = useRef<IRectangle | null>(null);
   const isHoveredPrevRef = useRef<boolean>(false);
   const moveToolRef = useRef<ITool>(createMoveTool());
+  const lockedPointRef = useRef<I2dPoint | null>(null);
+
+  const isPointerLocked = (canvas: HTMLCanvasElement) =>
+    typeof document !== "undefined" && document.pointerLockElement === canvas;
 
   const getPointerData = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const mousePoint = toCanvasPoint(e.currentTarget, { x: e.clientX, y: e.clientY });
+    const canvas = e.currentTarget;
+    let mousePoint: I2dPoint;
+
+    if (isPointerLocked(canvas) && lockedPointRef.current) {
+      lockedPointRef.current = {
+        x: lockedPointRef.current.x + e.movementX,
+        y: lockedPointRef.current.y + e.movementY,
+      };
+      mousePoint = lockedPointRef.current;
+    } else {
+      mousePoint = toCanvasPoint(canvas, { x: e.clientX, y: e.clientY });
+      // если lock ещё не успел включиться, держим точку синхронизированной
+      if (dragShapeRef.current) lockedPointRef.current = mousePoint;
+    }
+
     const targetShape = getRectAtPoint(mousePoint, rects);
     return { mousePoint, targetShape };
   };
@@ -52,9 +78,16 @@ export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }
     if (targetShape) {
       e.currentTarget.setPointerCapture(e.pointerId);
       dragShapeRef.current = targetShape;
+      lockedPointRef.current = mousePoint;
       moveToolRef.current.onStart(mousePoint, { x: targetShape.x, y: targetShape.y });
       setSelectedId(targetShape.id);
       e.currentTarget.style.cursor = "move";
+
+      // pointer Lock: курсор скрывается и не упирается в края экрана/окна.
+      const canvas = e.currentTarget;
+      if (canvas.requestPointerLock) {
+        void Promise.resolve(canvas.requestPointerLock()).catch(() => {});
+      }
     } else {
       setSelectedId(null);
     }
@@ -89,11 +122,26 @@ export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }
     const wantedDx = movedRawPoint.x - dragShape.x;
     const wantedDy = movedRawPoint.y - dragShape.y;
 
-    // padding учитывает обводку: визуальные границы не должны пересекаться
-    const mover = toPadded(dragShape);
+    const groupMembers = getRectGroupMembers(rects, dragShape);
+    const memberIds = new Set(groupMembers.map((r) => r.id));
+
+    // Группа двигается как единое целое: один mover = union bounds группы.
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const m of groupMembers) {
+      const p = toPaddedBounds(m);
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x + p.w > maxX) maxX = p.x + p.w;
+      if (p.y + p.h > maxY) maxY = p.y + p.h;
+    }
+    const mover: IBoundingRect = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+
     const obstacles: IBoundingRect[] = [];
     for (const r of rects) {
-      if (r.id !== dragShape.id) obstacles.push(toPadded(r));
+      if (!memberIds.has(r.id)) obstacles.push(toPaddedBounds(r));
     }
 
     const { x: dx, y: dy } = resolveCollisions({
@@ -104,11 +152,45 @@ export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }
       y: wantedDy,
     });
 
-    dragShape.x = dragShape.x + dx;
-    dragShape.y = dragShape.y + dy;
+    let finalDx = dx;
+    let finalDy = dy;
+
+    // Магнитное подтягивание: когда группа в пределах snapRadius от obstacle/bounds,
+    // дотягиваем её до контакта (если место свободно).
+    if (snapRadius > 0) {
+      const movedMover: IBoundingRect = {
+        x: mover.x + dx,
+        y: mover.y + dy,
+        w: mover.w,
+        h: mover.h,
+      };
+      const snap = getSnapDelta({
+        mover: movedMover,
+        obstacles,
+        bounds: canvasBounds,
+        snapRadius,
+      });
+      if (snap.x !== 0 || snap.y !== 0) {
+        finalDx = dx + snap.x;
+        finalDy = dy + snap.y;
+      }
+    }
+
+    for (const m of groupMembers) {
+      m.x = m.x + finalDx;
+      m.y = m.y + finalDy;
+    }
+
+    // прилипание/объединение групп при контакте (snapRadius=0 => только контакт).
+    const merged = mergeGroupsOnContact({
+      allRects: rects,
+      movedMembers: groupMembers,
+      snapRadius,
+    });
+    if (merged) onGroupChange?.();
 
     // считаем offset от фактической позиции, чтобы обратное движение начиналось сразу (без "мёртвой зоны" до возврата курсора к старому grab-point).
-    if (dx !== wantedDx || dy !== wantedDy) {
+    if (finalDx !== wantedDx || finalDy !== wantedDy) {
       moveToolRef.current.onStart(mousePoint, { x: dragShape.x, y: dragShape.y });
     }
 
@@ -121,11 +203,17 @@ export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }
 
     // drag
     e.currentTarget.releasePointerCapture(e.pointerId);
+    if (typeof document !== "undefined" && document.pointerLockElement === e.currentTarget) {
+      document.exitPointerLock?.();
+    }
+    lockedPointRef.current = null;
     moveToolRef.current.onEnd();
     dragShapeRef.current = null;
 
     // hover, (c учетом переноса за край канваса)
-    const { targetShape } = getPointerData(e);
+    // после exitPointerLock используем clientX/Y (не lockedPoint)
+    const hoverPoint = toCanvasPoint(e.currentTarget, { x: e.clientX, y: e.clientY });
+    const targetShape = getRectAtPoint(hoverPoint, rects);
     isHoveredPrevRef.current = !!targetShape;
     e.currentTarget.style.cursor = targetShape ? "pointer" : "default";
   };

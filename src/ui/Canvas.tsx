@@ -4,23 +4,26 @@ import type { IRectangle } from "@/graphics/rect/rect.types";
 import type { IBoundingRect, I2dSize } from "@/graphics/types/geometry.types";
 
 import { rectsData } from "@/data/shapes";
+import { getCommonFillColor, getRectGroupMembers } from "@/graphics/rect/groupRects";
 
 import styles from "./canvas.module.css";
 import ColorPicker from "./ColorPicker";
 import { useCanvasRenderer } from "./useCanvasRenderer";
 import { useMoveRect } from "./useMoveRect";
 
-const CANVAS_SIZE: I2dSize = { w: 800, h: 800 };
-const CANVAS_BOUNDS: IBoundingRect = { ...CANVAS_SIZE, x: 0, y: 0 };
+const CANVAS_SIZE: I2dSize = Object.freeze({ w: 800, h: 800 });
+const CANVAS_BOUNDS: IBoundingRect = Object.freeze({ ...CANVAS_SIZE, x: 0, y: 0 });
+const SNAP_RADIUS = 10;
 
 /** вынос метода изза предупреждения Cannot modify local variables after render completes*/
-function setRectColor(rect: IRectangle, color: string): void {
-  rect.fillColor = color;
+function setRectColor(rects: IRectangle[], color: string): void {
+  for (const r of rects) r.fillColor = color;
 }
 
 export default function Canvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selectedId, setSelectedId] = useState<IRectangle["id"] | null>(null);
+  const [, setGroupVersion] = useState(0);
 
   const { requestRender } = useCanvasRenderer({
     canvasRef,
@@ -33,13 +36,19 @@ export default function Canvas() {
     rects: rectsData,
     canvasBounds: CANVAS_BOUNDS,
     setSelectedId,
+    snapRadius: SNAP_RADIUS,
+    onGroupChange: () => setGroupVersion((v) => v + 1),
   });
 
   const selectedRect = selectedId ? (rectsData.find((r) => r.id === selectedId) ?? null) : null;
+  const selectedMembers = selectedRect ? getRectGroupMembers(rectsData, selectedRect) : [];
+  const activeColor = getCommonFillColor(selectedMembers);
 
   const handleColorChange = (color: string) => {
-    if (!selectedRect) return;
-    setRectColor(selectedRect, color);
+    if (selectedMembers.length === 0) return;
+    setRectColor(selectedMembers, color);
+    // Цвет хранится в мутабельных данных rect; форсим re-render, чтобы controlled ColorPicker обновил active-состояние.
+    setGroupVersion((v) => v + 1);
     requestRender();
   };
 
@@ -58,13 +67,7 @@ export default function Canvas() {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       />
-      {selectedRect && (
-        <ColorPicker
-          key={selectedRect.id}
-          selectedRect={selectedRect}
-          onChange={handleColorChange}
-        />
-      )}
+      {selectedRect && <ColorPicker activeColor={activeColor} onChange={handleColorChange} />}
     </div>
   );
 }

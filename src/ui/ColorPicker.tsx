@@ -1,7 +1,3 @@
-import { useState } from "react";
-
-import type { IRectangle } from "@/graphics/rect/rect.types";
-
 import styles from "./colorPicker.module.css";
 
 const COLORS = Object.freeze([
@@ -11,17 +7,12 @@ const COLORS = Object.freeze([
 ] as const);
 
 interface IColorPickerProps {
-  selectedRect: IRectangle | null;
+  /** Цвет выбранной фигуры/группы. null = смешанные цвета или нет выбора. */
+  activeColor: string | null;
   onChange: (color: string) => void;
 }
 
-export default function ColorPicker({ selectedRect, onChange }: IColorPickerProps) {
-  const initialColor =
-    selectedRect && typeof selectedRect.fillColor === "string" ? selectedRect.fillColor : null;
-  const [active, setActive] = useState<string | null>(initialColor);
-
-  if (!selectedRect) return null;
-
+export default function ColorPicker({ activeColor, onChange }: IColorPickerProps) {
   return (
     <fieldset className={styles["color-picker"]}>
       <legend className={styles["title"]}>Выбери цвет</legend>
@@ -33,11 +24,8 @@ export default function ColorPicker({ selectedRect, onChange }: IColorPickerProp
             className={styles["swatch"]}
             style={{ backgroundColor: value }}
             aria-label={`цвет ${label}`}
-            aria-pressed={active === value}
-            onClick={() => {
-              setActive(value);
-              onChange(value);
-            }}
+            aria-pressed={activeColor === value}
+            onClick={() => onChange(value)}
           />
         ))}
       </div>

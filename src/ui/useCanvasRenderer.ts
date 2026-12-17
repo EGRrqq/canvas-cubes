@@ -6,6 +6,7 @@ import type { I2dSize } from "@/graphics/types/geometry.types";
 import { dprScale } from "@/graphics/dprScale";
 import { get2dCtx } from "@/graphics/get2dCtx";
 import { drawRect } from "@/graphics/rect/drawRect";
+import { getGroupBounds, getRectGroupMembers } from "@/graphics/rect/groupRects";
 
 import { drawSelectionOverlay, SELECTION_DASH } from "./drawSelectionOverlay";
 
@@ -36,13 +37,20 @@ export const useCanvasRenderer: TUseCanvasRenderer = ({
       ctx.clearRect(0, 0, canvasSize.w, canvasSize.h);
       for (const rect of rectsData) {
         drawRect(ctx, rect);
+      }
 
-        if (rect.id === selectedId) {
-          drawSelectionOverlay({
-            ctx,
-            rect,
-            strokeLineDashOffset: dashOffsetRef.current,
-          });
+      if (selectedId) {
+        const selected = rectsData.find((r) => r.id === selectedId);
+        if (selected) {
+          const members = getRectGroupMembers(rectsData, selected);
+          const bounds = getGroupBounds(members);
+          if (bounds) {
+            drawSelectionOverlay({
+              ctx,
+              rect: bounds,
+              strokeLineDashOffset: dashOffsetRef.current,
+            });
+          }
         }
       }
     },
