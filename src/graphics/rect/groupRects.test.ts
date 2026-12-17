@@ -6,6 +6,7 @@ import {
   getCommonFillColor,
   getGroupBounds,
   getRectGroupMembers,
+  getSnapDelta,
   isRectContact,
   mergeGroupsOnContact,
   rectGap,
@@ -77,7 +78,7 @@ describe("groupRects", () => {
   it("mergeGroupsOnContact создаёт группу при контакте двух одиночных", () => {
     const a = makeRect({ id: "a", x: 0, y: 0, w: 100, h: 100 });
     const b = makeRect({ id: "b", x: 100, y: 0, w: 100, h: 100 });
-    const changed = mergeGroupsOnContact([a, b], [a], 0);
+    const changed = mergeGroupsOnContact({ allRects: [a, b], movedMembers: [a], snapRadius: 0 });
     expect(changed).toBe(true);
     expect(a.groupId).toBeTruthy();
     expect(a.groupId).toBe(b.groupId);
@@ -86,7 +87,7 @@ describe("groupRects", () => {
   it("mergeGroupsOnContact не группирует при зазоре больше snapRadius", () => {
     const a = makeRect({ id: "a", x: 0, y: 0, w: 100, h: 100 });
     const b = makeRect({ id: "b", x: 120, y: 0, w: 100, h: 100 });
-    const changed = mergeGroupsOnContact([a, b], [a], 0);
+    const changed = mergeGroupsOnContact({ allRects: [a, b], movedMembers: [a], snapRadius: 0 });
     expect(changed).toBe(false);
     expect(a.groupId).toBeNull();
     expect(b.groupId).toBeNull();
@@ -96,10 +97,72 @@ describe("groupRects", () => {
     const a = makeRect({ id: "a", x: 0, y: 0, w: 100, h: 100, groupId: "g1" });
     const b = makeRect({ id: "b", x: 100, y: 0, w: 100, h: 100, groupId: "g2" });
     const c = makeRect({ id: "c", x: 300, y: 0, w: 100, h: 100, groupId: "g2" });
-    const changed = mergeGroupsOnContact([a, b, c], [a], 0);
+    const changed = mergeGroupsOnContact({
+      allRects: [a, b, c],
+      movedMembers: [a],
+      snapRadius: 0,
+    });
     expect(changed).toBe(true);
     expect(a.groupId).toBe("g1");
     expect(b.groupId).toBe("g1");
     expect(c.groupId).toBe("g1");
+  });
+
+  it("getSnapDelta returns zero when snapRadius <= 0", () => {
+    expect(
+      getSnapDelta({
+        mover: { x: 95, y: 0, w: 100, h: 100 },
+        obstacles: [{ x: 200, y: 0, w: 100, h: 100 }],
+        bounds: { x: 0, y: 0, w: 800, h: 800 },
+        snapRadius: 0,
+      }),
+    ).toEqual({ x: 0, y: 0 });
+  });
+
+  it("getSnapDelta snaps on X to nearest obstacle within radius", () => {
+    // mover right edge = 195, obstacle left = 200 => gap 5, snapRadius 10
+    expect(
+      getSnapDelta({
+        mover: { x: 95, y: 0, w: 100, h: 100 },
+        obstacles: [{ x: 200, y: 0, w: 100, h: 100 }],
+        bounds: { x: 0, y: 0, w: 800, h: 800 },
+        snapRadius: 10,
+      }),
+    ).toEqual({ x: 5, y: 0 });
+  });
+
+  it("getSnapDelta does not snap when gap is larger than radius", () => {
+    expect(
+      getSnapDelta({
+        mover: { x: 80, y: 0, w: 100, h: 100 },
+        obstacles: [{ x: 200, y: 0, w: 100, h: 100 }],
+        bounds: { x: 0, y: 0, w: 800, h: 800 },
+        snapRadius: 10,
+      }),
+    ).toEqual({ x: 0, y: 0 });
+  });
+
+  it("getSnapDelta does not snap without axis overlap", () => {
+    expect(
+      getSnapDelta({
+        mover: { x: 95, y: 500, w: 100, h: 100 },
+        obstacles: [{ x: 200, y: 0, w: 100, h: 100 }],
+        bounds: { x: 0, y: 0, w: 800, h: 800 },
+        snapRadius: 10,
+      }),
+    ).toEqual({ x: 0, y: 0 });
+  });
+
+  it("getSnapDelta skips snap when snapped position is invalid (out of bounds)", () => {
+    // snap would move left by 5 but bounds start at 0 and mover.x is 5 => moving to 0 is ok,
+    // so use a case where snap would push outside: move toward right bound obstacle but bounds block.
+    expect(
+      getSnapDelta({
+        mover: { x: 695, y: 0, w: 100, h: 100 },
+        obstacles: [],
+        bounds: { x: 0, y: 0, w: 800, h: 800 },
+        snapRadius: 10,
+      }),
+    ).toEqual({ x: 0, y: 0 });
   });
 });
