@@ -33,8 +33,8 @@ describe("getRectAtPoint", () => {
     strokeLineDashOffset: 0,
   };
   const rects: IRectangle[] = [
-    { ...rectStyle, id: "1", type: "rectangle", x: 0, y: 0, w: 100, h: 100 },
-    { ...rectStyle, id: "2", type: "rectangle", x: 50, y: 50, w: 100, h: 100 },
+    { ...rectStyle, id: "1", type: "rectangle", x: 0, y: 0, w: 100, h: 100, groupId: null },
+    { ...rectStyle, id: "2", type: "rectangle", x: 50, y: 50, w: 100, h: 100, groupId: null },
   ];
 
   it("находит фигуру в точке", () => {

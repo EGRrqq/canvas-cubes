@@ -23,6 +23,7 @@ test("drawRect performance", async ({ bench }) => {
     strokeWidth: 2,
     strokeLineDash: [5, 10, 15],
     strokeLineDashOffset: 7,
+    groupId: null,
   }));
 
   await bench("render 2000 rects", () => {
