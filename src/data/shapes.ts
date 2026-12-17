@@ -3,8 +3,8 @@ import type { IRectangle } from "@/graphics/rect/rect.types";
 const rect1: IRectangle = {
   id: crypto.randomUUID(),
   type: "rectangle",
-  x: 150,
-  y: 150,
+  x: 100,
+  y: 100,
   w: 200,
   h: 200,
   drawMode: "fill",
@@ -20,8 +20,8 @@ Object.defineProperty(rect1, "type", { writable: false, configurable: true });
 const rect2: IRectangle = {
   id: crypto.randomUUID(),
   type: "rectangle",
-  x: 250,
-  y: 150,
+  x: 350,
+  y: 250,
   w: 200,
   h: 200,
   drawMode: "fillAndStroke",

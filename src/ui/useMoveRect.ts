@@ -1,11 +1,11 @@
 import React, { useRef } from "react";
 
 import type { IRectangle } from "@/graphics/rect/rect.types";
-import type { I2dPoint, IBoundingRect } from "@/graphics/types/geometry.types";
+import type { IBoundingRect } from "@/graphics/types/geometry.types";
 import type { ITool } from "@/graphics/types/tool.types";
 
-import { clampShapeBounds } from "@/graphics/navigation/clampShapeBounds";
 import { createMoveTool } from "@/graphics/navigation/moveTool";
+import { resolveCollisions } from "@/graphics/navigation/resolveCollisions";
 import { getRenderedPadding } from "@/graphics/rect/getRenderedPadding";
 import { getRectAtPoint } from "@/graphics/rect/rectHitTest";
 
@@ -19,8 +19,13 @@ interface IPointerMove {
 type TUseMoveRect = (props: {
   rects: IRectangle[];
   setSelectedId: (id: IRectangle["id"] | null) => void;
-  canvasBounds?: IBoundingRect; // size и origin point канваса, также является флагом - если передали границы, то зажимаем фигуры в рамках bounds
+  canvasBounds?: IBoundingRect;
 }) => IPointerMove;
+
+const toPadded = (r: IRectangle): IBoundingRect => {
+  const pad = getRenderedPadding(r.drawMode, r.strokeWidth);
+  return { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
+};
 
 /** хук для перемещения любого объекта на канвасе,
  * пока сильно завязан с прямоугольником:
@@ -36,7 +41,6 @@ export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }
   const getPointerData = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const mousePoint = toCanvasPoint(e.currentTarget, { x: e.clientX, y: e.clientY });
     const targetShape = getRectAtPoint(mousePoint, rects);
-
     return { mousePoint, targetShape };
   };
 
@@ -74,28 +78,34 @@ export const useMoveRect: TUseMoveRect = ({ rects, setSelectedId, canvasBounds }
 
     // drag, опциональная коллизия на грани канваса + корректной расчет фигуры с учетом stroke
     e.currentTarget.style.cursor = "move";
+
     const movedRawPoint = moveToolRef.current.onMove(mousePoint, {
       x: dragShape.x,
       y: dragShape.y,
     });
     if (!movedRawPoint) return false;
 
-    let resolvedPoint: I2dPoint = movedRawPoint;
-    if (canvasBounds) {
-      const strokePadding = getRenderedPadding(dragShape.drawMode, dragShape.strokeWidth);
-      const clampedPoint = clampShapeBounds({
-        targetBounds: canvasBounds,
-        // смещаем origin point на padding
-        movedPoint: { x: movedRawPoint.x - strokePadding, y: movedRawPoint.y - strokePadding },
-        // прибавляем грани (padding) к текущей площади
-        shapeSize: { w: dragShape.w + strokePadding * 2, h: dragShape.h + strokePadding * 2 },
-      });
+    // желаемая delta относительно текущей позиции
+    const wantedDx = movedRawPoint.x - dragShape.x;
+    const wantedDy = movedRawPoint.y - dragShape.y;
 
-      resolvedPoint = { x: clampedPoint.x + strokePadding, y: clampedPoint.y + strokePadding };
+    // padding учитывает обводку: визуальные границы не должны пересекаться
+    const mover = toPadded(dragShape);
+    const obstacles: IBoundingRect[] = [];
+    for (const r of rects) {
+      if (r.id !== dragShape.id) obstacles.push(toPadded(r));
     }
 
-    dragShape.x = resolvedPoint.x;
-    dragShape.y = resolvedPoint.y;
+    const { x: dx, y: dy } = resolveCollisions({
+      mover,
+      obstacles,
+      bounds: canvasBounds,
+      x: wantedDx,
+      y: wantedDy,
+    });
+
+    dragShape.x = dragShape.x + dx;
+    dragShape.y = dragShape.y + dy;
     return true;
   };
 

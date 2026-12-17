@@ -154,6 +154,10 @@ describe("Canvas компонент", () => {
   });
 
   it("удерживает куб в границах площадки при перетаскивании", async () => {
+    // изолируем от коллизий с rect2: этот тест проверяет только bounds канваса
+    rectsData[1].x = 0;
+    rectsData[1].y = 600;
+
     canvas.dispatchEvent(
       pointerEvent("pointerdown", { x: 210, y: 210 }, { button: 0, pointerId: 1 }),
     );
