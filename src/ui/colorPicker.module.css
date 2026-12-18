@@ -8,12 +8,10 @@ legend + * {
 }
 
 .color-picker {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  min-width: 130px;
 
   background: #fbfbfb;
-  padding: 12px;
+  padding: 16px;
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 
@@ -29,7 +27,7 @@ legend + * {
 .title {
   text-align: center;
 
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -40,13 +38,17 @@ legend + * {
 }
 
 .swatch {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;
   transition: border-color 0.15s;
+}
+
+.swatch:hover {
+  outline: 2px dashed #5abaff;
 }
 
 .swatch[aria-pressed="true"] {
