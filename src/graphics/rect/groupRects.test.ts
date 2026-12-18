@@ -165,4 +165,28 @@ describe("groupRects", () => {
       }),
     ).toEqual({ x: 0, y: 0 });
   });
+
+  it("getSnapDelta snaps on corner proximity when both gaps are within radius", () => {
+    // gapX=5, gapY=5, no axis overlap => corner snap should close both gaps
+    expect(
+      getSnapDelta({
+        mover: { x: 95, y: 95, w: 100, h: 100 },
+        obstacles: [{ x: 200, y: 200, w: 100, h: 100 }],
+        bounds: { x: 0, y: 0, w: 800, h: 800 },
+        snapRadius: 10,
+      }),
+    ).toEqual({ x: 5, y: 5 });
+  });
+
+  it("getSnapDelta snaps when approaching exactly corner-to-corner (one axis aligned)", () => {
+    // gapX=5, gapY=0 but no Y-overlap (touching only at corner line) => close X gap
+    expect(
+      getSnapDelta({
+        mover: { x: 95, y: 100, w: 100, h: 100 },
+        obstacles: [{ x: 200, y: 200, w: 100, h: 100 }],
+        bounds: { x: 0, y: 0, w: 800, h: 800 },
+        snapRadius: 10,
+      }),
+    ).toEqual({ x: 5, y: 0 });
+  });
 });

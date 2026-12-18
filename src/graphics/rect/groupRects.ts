@@ -78,19 +78,49 @@ export const getSnapDelta: TGetSnapDelta = ({ mover, obstacles, bounds, snapRadi
   let snapY = 0;
   let bestY = snapRadius + 1;
 
+  let cornerX = 0;
+  let cornerY = 0;
+  let cornerBest = Infinity;
+
   for (const o of obstacles) {
     const gx = gap1d(mover.x, mover.x + mover.w, o.x, o.x + o.w);
     const gy = gap1d(mover.y, mover.y + mover.h, o.y, o.y + o.h);
+    const ox = overlapsY(mover, o);
+    const oy = overlapsX(mover, o);
 
-    if (gx > 0 && gx <= snapRadius && overlapsY(mover, o) && gx < bestX) {
+    if (gx > 0 && gx <= snapRadius && ox && gx < bestX) {
       snapX = mover.x + mover.w <= o.x ? gx : -gx;
       bestX = gx;
     }
 
-    if (gy > 0 && gy <= snapRadius && overlapsX(mover, o) && gy < bestY) {
+    if (gy > 0 && gy <= snapRadius && oy && gy < bestY) {
       snapY = mover.y + mover.h <= o.y ? gy : -gy;
       bestY = gy;
     }
+
+    // "угол в угол snap" (один зазор 0, другой > 0, overlap по оси нет)
+    if (
+      gx >= 0 &&
+      gy >= 0 &&
+      gx <= snapRadius &&
+      gy <= snapRadius &&
+      (gx > 0 || gy > 0) &&
+      !ox &&
+      !oy
+    ) {
+      const d = Math.hypot(gx, gy);
+      if (d < cornerBest) {
+        cornerBest = d;
+        cornerX = gx === 0 ? 0 : mover.x + mover.w <= o.x ? gx : -gx;
+        cornerY = gy === 0 ? 0 : mover.y + mover.h <= o.y ? gy : -gy;
+      }
+    }
+  }
+
+  // side-snap приоритетнее; corner-snap только когда side-snap не нашёлся
+  if (snapX === 0 && snapY === 0 && cornerBest !== Infinity) {
+    snapX = cornerX;
+    snapY = cornerY;
   }
 
   let outX = 0;
@@ -130,8 +160,8 @@ export interface IMergeGroupsOnContactProps {
 }
 
 /**
- * объединяет группы при контакте перемещённых членов с внешними прямоугольниками.
- * мутация: выставляет groupId у rects.
+ * объединяет группы при контакте перемещённых членов с внешними прямоугольниками
+ * мутация: выставляет groupId у rects
  */
 export const mergeGroupsOnContact = ({
   allRects,
