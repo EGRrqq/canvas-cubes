@@ -1,0 +1,24 @@
+.title {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ungroup-button {
+  background: #fbfbfb;
+  padding: 12px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+
+  cursor: pointer;
+  user-select: none;
+}
+
+.ungroup-button:hover:not(:disabled) {
+  background: #f7f7f7;
+}
+
+.ungroup-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
