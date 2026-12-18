@@ -280,6 +280,21 @@ describe("Canvas компонент", () => {
     });
   });
 
+  it("после merge в drag сразу появляется кнопка Разгруппировать", async () => {
+    rectsData[1].x = 400;
+    rectsData[1].y = 100;
+
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 110, y: 110 }, { button: 0, pointerId: 1 }),
+    );
+    canvas.dispatchEvent(pointerEvent("pointermove", { x: 250, y: 110 }, { pointerId: 1 }));
+    await vi.waitFor(() => expect(rectsData[0].groupId).toBeTruthy());
+
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('button[aria-label="Разгруппировать"]')).not.toBeNull();
+    });
+  });
+
   it("показывает overlay по union bounds группы и active color только при общем цвете", async () => {
     rectsData[0].groupId = "g1";
     rectsData[1].groupId = "g1";
@@ -332,5 +347,53 @@ describe("Canvas компонент", () => {
     expect(rectsData[0].x).toBe(198.5);
     expect(rectsData[0].groupId).toBeTruthy();
     expect(rectsData[1].groupId).toBe(rectsData[0].groupId);
+  });
+
+  it("показывает кнопку Разгруппировать только для группы и ungroup разводит прямоугольники", async () => {
+    rectsData[0].groupId = "g1";
+    rectsData[1].groupId = "g1";
+    rectsData[0].x = 100;
+    rectsData[0].y = 100;
+    rectsData[1].x = 120;
+    rectsData[1].y = 120;
+
+    canvas.dispatchEvent(
+      pointerEvent("pointerdown", { x: 110, y: 110 }, { button: 0, pointerId: 1 }),
+    );
+
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('button[aria-label="Разгруппировать"]')).not.toBeNull();
+    });
+
+    const ungroupBtn = screen.container.querySelector(
+      'button[aria-label="Разгруппировать"]',
+    ) as HTMLButtonElement;
+    ungroupBtn.click();
+
+    await vi.waitFor(() => {
+      expect(rectsData[0].groupId).toBeNull();
+      expect(rectsData[1].groupId).toBeNull();
+    });
+
+    await vi.waitFor(() => {
+      const a = rectsData[0];
+      const b = rectsData[1];
+      expect(a.x).toBeGreaterThanOrEqual(0);
+      expect(a.y).toBeGreaterThanOrEqual(0);
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.y).toBeGreaterThanOrEqual(0);
+      expect(a.x + a.w).toBeLessThanOrEqual(800);
+      expect(a.y + a.h).toBeLessThanOrEqual(800);
+      expect(b.x + b.w).toBeLessThanOrEqual(800);
+      expect(b.y + b.h).toBeLessThanOrEqual(800);
+
+      const separated =
+        a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+      expect(separated).toBe(true);
+    });
+
+    await vi.waitFor(() => {
+      expect(screen.container.querySelector('button[aria-label="Разгруппировать"]')).toBeNull();
+    });
   });
 });
