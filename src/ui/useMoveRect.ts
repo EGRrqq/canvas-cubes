@@ -46,6 +46,7 @@ export const useMoveRect: TUseMoveRect = ({
   const isHoveredPrevRef = useRef<boolean>(false);
   const moveToolRef = useRef<ITool>(createMoveTool());
   const lockedPointRef = useRef<I2dPoint | null>(null);
+  const pointerLockWantedRef = useRef(false);
 
   const isPointerLocked = (canvas: HTMLCanvasElement) =>
     typeof document !== "undefined" && document.pointerLockElement === canvas;
@@ -83,10 +84,17 @@ export const useMoveRect: TUseMoveRect = ({
       setSelectedId(targetShape.id);
       e.currentTarget.style.cursor = "move";
 
-      // pointer Lock: курсор скрывается и не упирается в края экрана/окна.
+      // если pointer lock включится после pointerup (быстрый клик), нужно сразу выйти, иначе клики по UI (палитра) будут уходить в canvas
       const canvas = e.currentTarget;
       if (canvas.requestPointerLock) {
-        void Promise.resolve(canvas.requestPointerLock()).catch(() => {});
+        pointerLockWantedRef.current = true;
+        void Promise.resolve(canvas.requestPointerLock())
+          .then(() => {
+            if (!pointerLockWantedRef.current && document.pointerLockElement === canvas) {
+              document.exitPointerLock?.();
+            }
+          })
+          .catch(() => {});
       }
     } else {
       setSelectedId(null);
@@ -125,7 +133,7 @@ export const useMoveRect: TUseMoveRect = ({
     const groupMembers = getRectGroupMembers(rects, dragShape);
     const memberIds = new Set(groupMembers.map((r) => r.id));
 
-    // Группа двигается как единое целое: один mover = union bounds группы.
+    // группа двигается как единое целое: один mover = union bounds группы
     let minX = Infinity;
     let minY = Infinity;
     let maxX = -Infinity;
@@ -155,8 +163,7 @@ export const useMoveRect: TUseMoveRect = ({
     let finalDx = dx;
     let finalDy = dy;
 
-    // Магнитное подтягивание: когда группа в пределах snapRadius от obstacle/bounds,
-    // дотягиваем её до контакта (если место свободно).
+    // магнитное подтягивание: когда группа в пределах snapRadius от obstacle/bounds, дотягиваем её до контакта (если место свободно)
     if (snapRadius > 0) {
       const movedMover: IBoundingRect = {
         x: mover.x + dx,
@@ -203,6 +210,7 @@ export const useMoveRect: TUseMoveRect = ({
 
     // drag
     e.currentTarget.releasePointerCapture(e.pointerId);
+    pointerLockWantedRef.current = false;
     if (typeof document !== "undefined" && document.pointerLockElement === e.currentTarget) {
       document.exitPointerLock?.();
     }
