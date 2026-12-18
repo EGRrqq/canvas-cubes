@@ -9,3 +9,15 @@
   display: block;
   touch-action: none;
 }
+
+.canvas-wrapper .rects-controller {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+
+  display: flex;
+  gap: 8px;
+  flex-direction: column;
+  align-content: center;
+  place-content: center;
+}
