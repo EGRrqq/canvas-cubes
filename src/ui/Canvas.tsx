@@ -47,6 +47,10 @@ export default function Canvas() {
   const handleColorChange = (color: string) => {
     if (selectedMembers.length === 0) return;
     setRectColor(selectedMembers, color);
+    const currentRect = selectedId ? (rectsData.find((r) => r.id === selectedId) ?? null) : null;
+    const currentMembers = currentRect ? getRectGroupMembers(rectsData, currentRect) : [];
+    if (currentMembers.length === 0) return;
+    setRectColor(currentMembers, color);
     // Цвет хранится в мутабельных данных rect; форсим re-render, чтобы controlled ColorPicker обновил active-состояние.
     setGroupVersion((v) => v + 1);
     requestRender();

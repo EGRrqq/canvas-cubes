@@ -266,6 +266,7 @@ describe("Canvas компонент", () => {
     );
     canvas.dispatchEvent(pointerEvent("pointermove", { x: 250, y: 110 }, { pointerId: 1 }));
     await vi.waitFor(() => expect(rectsData[0].groupId).toBeTruthy());
+    canvas.dispatchEvent(pointerEvent("pointerup", { x: 250, y: 110 }, { pointerId: 1 }));
 
     // палитра уже видна (выбор был на pointerdown), клик должен покрасить оба rect
     const orangeButton = screen.container.querySelector(
